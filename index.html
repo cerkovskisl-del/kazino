@@ -262,6 +262,26 @@
     .brand{font-size:.95rem}
     .balance{font-size:1.05rem;padding:4px 11px}
   }
+  /* ===== v2 ===== */
+  .reel{position:relative;overflow:hidden}
+  .reel.spin{animation:rl .12s linear infinite;filter:blur(2px)}
+  @keyframes rl{from{transform:translateY(-14%)}to{transform:translateY(14%)}}
+  .reel.stop{animation:land .35s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes land{from{transform:translateY(-35%)}to{transform:none}}
+  .reel.hit{animation:hit .5s ease-in-out 4;box-shadow:0 0 30px var(--gold),inset 0 0 20px rgba(224,187,79,.6)}
+  @keyframes hit{50%{transform:scale(1.09)}}
+  .card{position:relative;animation:none}
+  .card.new{animation:deal .3s cubic-bezier(.2,.9,.3,1.2)}
+  .card b{font-size:2rem}
+  .card i{position:absolute;left:6px;top:4px;font-size:.74rem;font-style:normal;line-height:1.05;text-align:center}
+  .card i.br{left:auto;top:auto;right:6px;bottom:4px;transform:rotate(180deg)}
+  .wheel-out{position:relative;height:176px}
+  .ring{position:absolute;inset:0;margin:auto;width:170px;height:170px;border-radius:50%;border:5px solid var(--gold);box-shadow:0 0 34px rgba(224,187,79,.3),inset 0 0 20px #000}
+  .ring::after{content:"";position:absolute;top:7px;left:50%;width:11px;height:11px;margin-left:-5px;border-radius:50%;background:#fff;box-shadow:0 0 9px #fff}
+  .ring.go{animation:rs 2.4s cubic-bezier(.1,.6,.2,1)}
+  @keyframes rs{to{transform:rotate(1440deg)}}
+  .wheel-num{position:relative;z-index:1}
+  .balance{transition:.2s}
 </style>
 </head>
 <body>
@@ -1034,6 +1054,85 @@ $('adminWipe').onclick = async () => {
     adminLoad();
   }catch(e){ toast('Kļūda', true); }
 };
+</script>
+<script>
+/* ===== v2: skaņa, efekti, uzlabota mehānika ===== */
+let _ac;
+function beep(f=440,d=.08,t='sine',v=.04){try{_ac=_ac||new (window.AudioContext||window.webkitAudioContext)();const o=_ac.createOscillator(),g=_ac.createGain();o.type=t;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0001,_ac.currentTime+d);o.connect(g);g.connect(_ac.destination);o.start();o.stop(_ac.currentTime+d)}catch(e){}}
+const winSnd=()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.15,'triangle',.05),i*90));
+function confetti(n=60){const c=document.createElement('canvas');c.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:95';c.width=innerWidth;c.height=innerHeight;document.body.appendChild(c);const x=c.getContext('2d'),P=[...Array(n)].map(()=>({x:innerWidth/2,y:innerHeight/2,vx:(Math.random()-.5)*16,vy:-Math.random()*15-4,r:Math.random()*5+3,c:['#e0bb4f','#fbeaa0','#5fe89b','#ff7d6b'][rand(4)]}));let f=0;(function t(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.vy+=.45;p.x+=p.vx;p.y+=p.vy;x.fillStyle=p.c;x.fillRect(p.x,p.y,p.r,p.r*1.6)});if(++f<95)requestAnimationFrame(t);else c.remove()})()}
+{const o=say;say=(e,t,c)=>{o(e,t,c);if(c==='win'){winSnd();const m=String(t).match(/\+(\d+)/);if(m&&+m[1]>=200)confetti(+m[1]>=1000?150:60)}else if(c==='lose')beep(150,.22,'sawtooth',.03)}}
+let shown=0;
+function renderBalance(){const el=$('balance'),from=shown,to=Math.round(balance),t0=performance.now();(function s(t){const k=Math.min(1,(t-t0)/450);shown=Math.round(from+(to-from)*k);el.textContent=shown.toLocaleString('lv-LV');if(k<1)requestAnimationFrame(s)})(t0)}
+
+/* ---- AUTOMĀTS: reeļi apstājas pa vienam, uzvaras izcelšana, AUTO ---- */
+let auto=false;
+const autoBtn=document.createElement('button');autoBtn.className='btn sm';autoBtn.textContent='AUTO: OFF';$('slotSpin').after(autoBtn);
+async function slotGo(){
+  if(spinning)return false;
+  const bet=Math.floor(Number($('slotBet').value));
+  if(!bet||bet<1){say('slotMsg','Ievadi derīgu likmi.','lose');return false}
+  if(!debit(bet)){say('slotMsg','Nepietiek līdzekļu.','lose');return false}
+  spinning=true;$('slotSpin').disabled=true;say('slotMsg','Griežas...','info');
+  const R=[0,1,2].map(i=>$('reel'+i)),res=[pickSymbol(),pickSymbol(),pickSymbol()];let st=0;
+  R.forEach(r=>r.className='reel spin');
+  const tk=setInterval(()=>{for(let j=st;j<3;j++)R[j].textContent=pickSymbol().s},65);
+  for(let i=0;i<3;i++){await sleep(i?480:1100);R[i].textContent=res[i].s;R[i].className='reel stop';st=i+1;beep(320+i*120,.07,'square')}
+  clearInterval(tk);
+  const [a,b,c]=res;let win=0;
+  if(a.s===b.s&&b.s===c.s){win=bet*a.p3;R.forEach(r=>r.classList.add('hit'));credit(win);say('slotMsg',`TRĪS VIENĀDI! +${win-bet} €`,'win')}
+  else if(a.s===b.s||b.s===c.s||a.s===c.s){
+    const p=a.s===b.s?a:(b.s===c.s?b:a);win=bet*p.p2;credit(win);
+    R.forEach((r,i)=>{if(res[i].s===p.s)r.classList.add('hit')});
+    if(win>bet)say('slotMsg',`Pāris ${p.s} · +${win-bet} €`,'win');else say('slotMsg',`Pāris ${p.s} · likme atgriezta`,'info')}
+  else say('slotMsg',`Nekas · −${bet} €`,'lose');
+  spinning=false;$('slotSpin').disabled=false;return true}
+$('slotSpin').onclick=slotGo;
+async function autoLoop(){while(auto){if(!await slotGo()){auto=false;autoBtn.textContent='AUTO: OFF';break}await sleep(900)}}
+autoBtn.onclick=()=>{auto=!auto;autoBtn.textContent='AUTO: '+(auto?'ON':'OFF');if(auto)autoLoop()};
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&$('p-slots').classList.contains('active')&&!/INPUT/.test(document.activeElement.tagName)){e.preventDefault();slotGo()}});
+
+/* ---- BLEKDŽEKS: īsts 3:2, divkāršot, dīlera blekdžeks ---- */
+function cardEl(c,h){const d=document.createElement('div');d.className='card'+(h?' back':'')+((c.s==='♥'||c.s==='♦')?' red':'');if(!h)d.innerHTML=`<i>${c.r}<br>${c.s}</i><b>${c.s}</b><i class="br">${c.r}<br>${c.s}</i>`;return d}
+let _seen={p:0,d:0};
+function drawCards(){
+  const pc=$('playerCards'),dc=$('dealerCards');pc.innerHTML='';dc.innerHTML='';
+  if(BJ.player.length<=2&&BJ.dealer.length<=2)_seen={p:0,d:0};
+  BJ.player.forEach((c,i)=>{const e=cardEl(c,false);if(i>=_seen.p)e.classList.add('new');pc.appendChild(e)});
+  BJ.dealer.forEach((c,i)=>{const e=cardEl(c,BJ.live&&i===1);if(i>=_seen.d)e.classList.add('new');dc.appendChild(e)});
+  _seen={p:BJ.player.length,d:BJ.dealer.length};
+  $('playerScore').textContent=BJ.player.length?handValue(BJ.player):'—';
+  $('dealerScore').textContent=BJ.dealer.length?(BJ.live?handValue([BJ.dealer[0]]):handValue(BJ.dealer)):'—'}
+const dbl=document.createElement('button');dbl.className='btn';dbl.id='bjDbl';dbl.textContent='DIVKĀRT';dbl.disabled=true;$('bjStand').after(dbl);
+function bjLock(on){$('bjHit').disabled=!on;$('bjStand').disabled=!on;dbl.disabled=!(on&&BJ.player.length===2&&balance>=BJ.bet);$('bjDeal').disabled=on}
+$('bjDeal').onclick=()=>{
+  if(BJ.live)return;
+  const bet=Math.floor(Number($('bjBet').value));
+  if(!bet||bet<1)return say('bjMsg','Ievadi derīgu likmi.','lose');
+  if(!debit(bet))return say('bjMsg','Nepietiek līdzekļu.','lose');
+  BJ.bet=bet;BJ.player=[];BJ.dealer=[];BJ.live=true;newDeck();
+  BJ.player.push(BJ.deck.pop(),BJ.deck.pop());BJ.dealer.push(BJ.deck.pop(),BJ.deck.pop());
+  drawCards();bjLock(true);beep(300,.05,'square');
+  const pb=handValue(BJ.player)===21,db=handValue(BJ.dealer)===21;
+  if(pb||db){BJ.live=false;drawCards();bjLock(false);
+    if(pb&&db){credit(bet);say('bjMsg','Abiem blekdžeks · likme atgriezta','info')}
+    else if(pb){credit(Math.round(bet*2.5));say('bjMsg',`BLEKDŽEKS 3:2 · +${Math.round(bet*1.5)} €`,'win')}
+    else say('bjMsg',`Dīleram blekdžeks · −${bet} €`,'lose');return}
+  say('bjMsg',`Likme ${bet} €`,'info')};
+$('bjStand').onclick=bjStand;
+dbl.onclick=()=>{if(!BJ.live||BJ.player.length!==2||!debit(BJ.bet))return;BJ.bet*=2;BJ.player.push(BJ.deck.pop());drawCards();bjStand()};
+
+/* ---- RULETE: griezīgs ritenis, atcelt / atkārtot likmes ---- */
+const ring=document.createElement('div');ring.className='ring';
+ring.style.background='conic-gradient('+[...Array(37)].map((_,i)=>`${i?(RED.has(i)?'#b8323f':'#111'):'#0f5c34'} ${i*360/37}deg ${(i+1)*360/37}deg`).join(',')+')';
+$('wheelNum').parentNode.prepend(ring);
+let lastBets=[];
+$('roulSpin').addEventListener('click',()=>{if(roulBusy){lastBets=bets.map(b=>({...b}));ring.classList.remove('go');void ring.offsetWidth;ring.classList.add('go')}});
+const undoB=document.createElement('button');undoB.className='btn';undoB.textContent='ATCELT';
+const repB=document.createElement('button');repB.className='btn';repB.textContent='ATKĀRTOT';
+$('roulClear').after(undoB,repB);
+undoB.onclick=()=>{if(roulBusy||!bets.length)return;credit(bets.pop().amount);refreshRoulette()};
+repB.onclick=()=>{if(roulBusy||!lastBets.length||bets.length)return;const t=lastBets.reduce((a,b)=>a+b.amount,0);if(!debit(t))return say('roulMsg','Nepietiek līdzekļu.','lose');lastBets.forEach(b=>bets.push({...b}));refreshRoulette()};
 </script>
 </body>
 </html>
