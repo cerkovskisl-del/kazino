@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Venice Casino</title>
+<style>
+  :root{
+    --bg:#08110d;
+    --felt:#0d2b20;
+    --felt-2:#123a2a;
+    --gold:#d4af37;
+    --gold-2:#f7e08a;
+    --text:#e9f2ec;
+    --muted:#8aa79a;
+    --red:#c0392b;
+    --green:#1e8449;
+    --line:rgba(212,175,55,.25);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,sans-serif;
+    background:
+      radial-gradient(circle at 50% -10%, #16402e 0%, transparent 55%),
+      radial-gradient(circle at 50% 110%, #12301f 0%, transparent 50%),
+      var(--bg);
+    color:var(--text);
+    min-height:100vh;
+    padding:16px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+  }
+  .wrap{width:100%;max-width:980px}
+  header{
+    display:flex;align-items:center;justify-content:space-between;
+    gap:12px;flex-wrap:wrap;
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:14px 18px;
+    background:linear-gradient(180deg,rgba(18,58,42,.85),rgba(8,17,13,.85));
+    box-shadow:0 10px 30px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  .brand{
+    font-size:1.3rem;font-weight:800;letter-spacing:2px;
+    background:linear-gradient(180deg,var(--gold-2),var(--gold));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    text-transform:uppercase;
+  }
+  .brand small{display:block;font-size:.6rem;letter-spacing:3px;color:var(--muted);
+    -webkit-text-fill-color:var(--muted)}
+  .balance{
+    font-variant-numeric:tabular-nums;
+    font-size:1.35rem;font-weight:800;color:var(--gold-2);
+    border:1px solid var(--line);border-radius:10px;
+    padding:6px 16px;background:rgba(0,0,0,.35);
+    display:flex;align-items:center;gap:8px;
+  }
+  .balance span.lbl{font-size:.65rem;letter-spacing:2px;color:var(--muted);font-weight:600}
+  nav{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+  .tab{
+    flex:1 1 auto;
+    padding:10px 14px;border-radius:10px;cursor:pointer;
+    border:1px solid var(--line);
+    background:rgba(255,255,255,.03);
+    color:var(--muted);font-weight:700;font-size:.85rem;
+    letter-spacing:.5px;transition:.18s;
+  }
+  .tab:hover{color:var(--text);border-color:var(--gold)}
+  .tab.active{
+    background:linear-gradient(180deg,var(--gold-2),var(--gold));
+    color:#14210f;border-color:var(--gold-2);
+    box-shadow:0 0 18px rgba(212,175,55,.35);
+  }
+  .panel{
+    display:none;
+    border:1px solid var(--line);border-radius:16px;
+    padding:20px;
+    background:linear-gradient(180deg,rgba(18,58,42,.55),rgba(6,14,10,.9));
+    box-shadow:0 14px 40px rgba(0,0,0,.55);
+  }
+  .panel.active{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  h2{font-size:1rem;letter-spacing:2px;text-transform:uppercase;color:var(--gold);
+    margin-bottom:14px;font-weight:800}
+  .betbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:14px 0}
+  .betbar label{font-size:.7rem;letter-spacing:2px;color:var(--muted);font-weight:700}
+  input[type=number]{
+    width:110px;padding:9px 10px;border-radius:8px;
+    border:1px solid var(--line);background:rgba(0,0,0,.45);
+    color:var(--gold-2);font-weight:800;font-size:1rem;
+    font-variant-numeric:tabular-nums;
+  }
+  input[type=number]:focus{outline:none;border-color:var(--gold)}
+  button{font-family:inherit}
+  .btn{
+    padding:10px 18px;border-radius:9px;border:1px solid var(--line);
+    background:rgba(255,255,255,.05);color:var(--text);
+    font-weight:800;letter-spacing:.6px;font-size:.8rem;cursor:pointer;transition:.15s;
+  }
+  .btn:hover:not(:disabled){background:rgba(255,255,255,.12);border-color:var(--gold)}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .btn.gold{
+    background:linear-gradient(180deg,var(--gold-2),var(--gold));
+    color:#15230f;border-color:var(--gold-2);
+    box-shadow:0 4px 16px rgba(212,175,55,.3);
+  }
+  .btn.gold:hover:not(:disabled){filter:brightness(1.08)}
+  .btn.sm{padding:6px 11px;font-size:.7rem}
+  .msg{min-height:22px;font-size:.85rem;font-weight:700;margin-top:12px;letter-spacing:.4px}
+  .msg.win{color:#57e08b}
+  .msg.lose{color:#ff7b6b}
+  .msg.info{color:var(--gold-2)}
+
+  /* ---------- SLOTS ---------- */
+  .reels{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:10px;
+    max-width:460px;margin:0 auto;
+    background:rgba(0,0,0,.5);padding:14px;border-radius:14px;
+    border:2px solid var(--line);
+    box-shadow:inset 0 0 40px rgba(0,0,0,.8);
+  }
+  .reel{
+    aspect-ratio:1;display:grid;place-items:center;
+    font-size:clamp(2.2rem,9vw,3.4rem);
+    background:linear-gradient(180deg,#f7f7f2,#d9dcd4);
+    border-radius:10px;border:2px solid #b9a24a;
+    box-shadow:inset 0 6px 14px rgba(0,0,0,.25);
+    user-select:none;
+  }
+  .reel.spin{filter:blur(1.5px)}
+  .paytable{
+    display:flex;gap:14px;flex-wrap:wrap;justify-content:center;
+    margin-top:16px;font-size:.75rem;color:var(--muted);
+  }
+  .paytable b{color:var(--gold-2)}
+
+  /* ---------- BLACKJACK ---------- */
+  .bj-zone{margin-bottom:16px}
+  .bj-zone h3{font-size:.7rem;letter-spacing:2px;color:var(--muted);margin-bottom:8px;font-weight:700}
+  .cards{display:flex;gap:8px;flex-wrap:wrap;min-height:104px;align-items:center}
+  .card{
+    width:70px;height:100px;border-radius:9px;background:#f8f8f4;
+    color:#15230f;display:grid;place-items:center;
+    font-size:1.5rem;font-weight:900;border:2px solid #cfcfc6;
+    box-shadow:0 6px 16px rgba(0,0,0,.45);
+    animation:deal .28s ease;
+  }
+  @keyframes deal{from{opacity:0;transform:translateY(-24px) rotate(-8deg)}to{opacity:1;transform:none}}
+  .card.red{color:#c0392b}
+  .card.back{
+    background:repeating-linear-gradient(45deg,#7a1420,#7a1420 6px,#a3232f 6px,#a3232f 12px);
+    border-color:var(--gold);color:transparent;
+  }
+  .score{
+    display:inline-block;font-weight:800;font-size:.8rem;letter-spacing:1px;
+    color:var(--gold-2);border:1px solid var(--line);border-radius:6px;
+    padding:2px 9px;margin-top:8px;background:rgba(0,0,0,.4);
+  }
+
+  /* ---------- ROULETTE ---------- */
+  .wheel-out{
+    display:grid;place-items:center;margin-bottom:14px;
+  }
+  .wheel-num{
+    width:110px;height:110px;border-radius:50%;
+    display:grid;place-items:center;font-size:2.4rem;font-weight:900;
+    border:4px solid var(--gold);background:#0d1f16;
+    box-shadow:0 0 30px rgba(212,175,55,.25), inset 0 0 20px rgba(0,0,0,.8);
+    transition:.2s;
+  }
+  .wheel-num.spinning{animation:wob .12s linear infinite}
+  @keyframes wob{0%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}100%{transform:rotate(-6deg)}}
+  .wheel-num.red{background:#7a1420;color:#fff;border-color:#e05c4a}
+  .wheel-num.black{background:#101010;color:#fff}
+  .wheel-num.green{background:#0f5c34;color:#fff;border-color:#3ee08b}
+  .rgrid{
+    display:grid;grid-auto-flow:column;
+    grid-template-rows:repeat(3,1fr);grid-template-columns:repeat(12,1fr);
+    gap:3px;margin-bottom:8px;
+  }
+  .spot{
+    padding:8px 0;border-radius:5px;font-size:.78rem;font-weight:800;
+    border:1px solid rgba(255,255,255,.15);cursor:pointer;
+    text-align:center;position:relative;transition:.12s;
+  }
+  .spot:hover{filter:brightness(1.35)}
+  .spot.r{background:#8c1b28}
+  .spot.b{background:#151515}
+  .spot.zero{background:#0f5c34;grid-row:1/4;padding:0 12px;display:grid;place-items:center}
+  .spot.out{background:rgba(255,255,255,.06);border-color:var(--line);padding:10px 6px;font-size:.7rem}
+  .outside{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-bottom:6px}
+  .chip-badge{
+    position:absolute;top:1px;right:1px;
+    background:var(--gold);color:#14210f;font-size:.6rem;
+    border-radius:6px;padding:0 4px;font-weight:900;
+  }
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+  .chip{
+    width:46px;height:46px;border-radius:50%;cursor:pointer;
+    border:2px dashed rgba(255,255,255,.6);
+    display:grid;place-items:center;font-weight:900;font-size:.75rem;
+    color:#fff;transition:.15s;
+  }
+  .chip.sel{transform:scale(1.14);box-shadow:0 0 0 3px var(--gold-2)}
+  .history{display:flex;gap:5px;flex-wrap:wrap;margin-top:10px;font-size:.7rem;color:var(--muted)}
+
+  /* ---------- COIN / DICE ---------- */
+  .center{display:grid;place-items:center;gap:14px;padding:14px 0}
+  .coin{
+    width:120px;height:120px;border-radius:50%;
+    display:grid;place-items:center;font-size:2.4rem;font-weight:900;
+    background:radial-gradient(circle at 35% 30%,#f7e08a,#b8912a 70%,#7a5f14);
+    color:#3d2f06;border:4px solid #f7e08a;
+    box-shadow:0 10px 30px rgba(0,0,0,.6);
+  }
+  .coin.flip{animation:flip .6s ease-in-out 3}
+  @keyframes flip{
+    0%{transform:rotateY(0)}50%{transform:rotateY(900deg) translateY(-40px)}
+    100%{transform:rotateY(1800deg)}
+  }
+  .dice-row{display:flex;gap:16px}
+  .die{
+    width:80px;height:80px;border-radius:14px;background:#f8f8f4;
+    display:grid;place-items:center;font-size:3rem;color:#15230f;
+    border:3px solid #cfcfc6;box-shadow:0 8px 22px rgba(0,0,0,.5);
+  }
+  .die.roll{animation:roll .4s linear 4}
+  @keyframes roll{
+    0%{transform:rotate(0) translateY(0)}50%{transform:rotate(180deg) translateY(-30px)}
+    100%{transform:rotate(360deg) translateY(0)}
+  }
+  footer{margin-top:18px;font-size:.7rem;color:var(--muted);text-align:center;letter-spacing:.5px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  @media(max-width:560px){
+    .tab{flex:1 1 45%;font-size:.72rem;padding:9px 8px}
+    .card{width:56px;height:82px;font-size:1.2rem}
+    .outside{grid-template-columns:repeat(3,1fr)}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">Venice<small>CASINO</small></div>
+    <div class="balance"><span class="lbl">BILANCE</span><span id="balance">1000</span> €</div>
+    <button class="btn sm" id="topup">+1000 €</button>
+  </header>
+
+  <nav>
+    <button class="tab active" data-p="slots">🎰 Automāts</button>
+    <button class="tab" data-p="bj">♠️ Blekdžeks</button>
+    <button class="tab" data-p="roulette">🎡 Rulete</button>
+    <button class="tab" data-p="coin">🪙 Monēta</button>
+    <button class="tab" data-p="dice">🎲 Kauliņi</button>
+  </nav>
+
+  <!-- SLOTS -->
+  <section class="panel active" id="p-slots">
+    <h2>Spēļu automāts</h2>
+    <div class="reels">
+      <div class="reel" id="reel0">🍒</div>
+      <div class="reel" id="reel1">🍋</div>
+      <div class="reel" id="reel2">🔔</div>
+    </div>
+    <div class="betbar">
+      <label>LIKME</label>
+      <input type="number" id="slotBet" value="10" min="1">
+      <button class="btn sm" data-mult="slotBet" data-f="0.5">½</button>
+      <button class="btn sm" data-mult="slotBet" data-f="2">2×</button>
+      <button class="btn gold" id="slotSpin">GRIEZT</button>
+    </div>
+    <div class="msg" id="slotMsg"></div>
+    <div class="paytable">
+      <span>👑×3 <b>250×</b></span><span>7️⃣×3 <b>100×</b></span>
+      <span>💎×3 <b>30×</b></span><span>🔔×3 <b>15×</b></span>
+      <span>🍋×3 <b>8×</b></span><span>🍒×3 <b>5×</b></span>
+      <span>2 vienādi <b>1–10×</b></span>
+    </div>
+  </section>
+
+  <!-- BLACKJACK -->
+  <section class="panel" id="p-bj">
+    <h2>Blekdžeks · 3:2</h2>
+    <div class="bj-zone">
+      <h3>DĪLERIS</h3>
+      <div class="cards" id="dealerCards"></div>
+      <div class="score" id="dealerScore">—</div>
+    </div>
+    <div class="bj-zone">
+      <h3>TU</h3>
+      <div class="cards" id="playerCards"></div>
+      <div class="score" id="playerScore">—</div>
+    </div>
+    <div class="betbar">
+      <label>LIKME</label>
+      <input type="number" id="bjBet" value="50" min="1">
+      <button class="btn gold" id="bjDeal">DALĪT</button>
+      <button class="btn" id="bjHit" disabled>VĒL</button>
+      <button class="btn" id="bjStand" disabled>PALIKT</button>
+    </div>
+    <div class="msg" id="bjMsg"></div>
+  </section>
+
+  <!-- ROULETTE -->
+  <section class="panel" id="p-roulette">
+    <h2>Eiropas rulete</h2>
+    <div class="wheel-out"><div class="wheel-num" id="wheelNum">—</div></div>
+    <div class="chips" id="chipBar">
+      <div class="chip sel" data-v="10" style="background:#2d6ea8">10</div>
+      <div class="chip" data-v="50" style="background:#8c1b28">50</div>
+      <div class="chip" data-v="100" style="background:#1e8449">100</div>
+      <div class="chip" data-v="500" style="background:#5b3a8c">500</div>
+    </div>
+    <div class="rgrid" id="rgrid"></div>
+    <div class="outside" id="outside"></div>
+    <div class="betbar">
+      <span id="roulTotal" style="font-size:.8rem;color:var(--muted);font-weight:700">Kopējā likme: 0 €</span>
+      <button class="btn gold" id="roulSpin">GRIEZT</button>
+      <button class="btn" id="roulClear">NOTĪRĪT</button>
+    </div>
+    <div class="msg" id="roulMsg"></div>
+    <div class="history" id="roulHist"></div>
+  </section>
+
+  <!-- COIN -->
+  <section class="panel" id="p-coin">
+    <h2>Monētas mešana · 2×</h2>
+    <div class="center">
+      <div class="coin" id="coin">🪙</div>
+      <div class="row">
+        <button class="btn" data-side="cipars">CIPARS</button>
+        <button class="btn" data-side="ģerbonis">ĢERBONIS</button>
+      </div>
+    </div>
+    <div class="betbar">
+      <label>LIKME</label>
+      <input type="number" id="coinBet" value="20" min="1">
+    </div>
+    <div class="msg" id="coinMsg"></div>
+  </section>
+
+  <!-- DICE -->
+  <section class="panel" id="p-dice">
+    <h2>Kauliņi</h2>
+    <div class="center">
+      <div class="dice-row"><div class="die" id="die0">⚀</div><div class="die" id="die1">⚀</div></div>
+      <div class="row">
+        <button class="btn" data-dice="low">ZEM 7 · 1:1</button>
+        <button class="btn" data-dice="seven">TIEŠI 7 · 4:1</button>
+        <button class="btn" data-dice="high">VIRS 7 · 1:1</button>
+      </div>
+    </div>
+    <div class="betbar">
+      <label>LIKME</label>
+      <input type="number" id="diceBet" value="20" min="1">
+    </div>
+    <div class="msg" id="diceMsg"></div>
+  </section>
+
+  <footer>Simulācija · nauda ir virtuāla · bilance saglabājas pārlūkā</footer>
+</div>
+
+<script>
+/* ============ CORE ============ */
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const rand = n => Math.floor(Math.random() * n);
+
+let balance = Number(localStorage.getItem('vc_balance') ?? 1000);
+if (!Number.isFinite(balance) || balance < 0) balance = 1000;
+
+function renderBalance(){
+  $('balance').textContent = balance.toLocaleString('lv-LV');
+  localStorage.setItem('vc_balance', balance);
+}
+function debit(n){
+  if (n > balance) return false;
+  balance -= n; renderBalance(); return true;
+}
+function credit(n){ balance += n; renderBalance(); }
+function say(el, text, cls){
+  const e = $(el); e.textContent = text; e.className = 'msg ' + (cls || 'info');
+}
+renderBalance();
+$('topup').onclick = () => { credit(1000); };
+
+/* tabs */
+document.querySelectorAll('.tab').forEach(t => {
+  t.onclick = () => {
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+    $('p-' + t.dataset.p).classList.add('active');
+  };
+});
+
+/* bet multiplier buttons */
+document.querySelectorAll('[data-mult]').forEach(b => {
+  b.onclick = () => {
+    const inp = $(b.dataset.mult);
+    let v = Math.round(Number(inp.value || 0) * Number(b.dataset.f));
+    inp.value = Math.max(1, v || 1);
+  };
+});
+
+/* ============ SLOTS ============ */
+const SYMBOLS = [
+  { s:'🍒', w:30, p3:5,   p2:1  },
+  { s:'🍋', w:25, p3:8,   p2:1  },
+  { s:'🔔', w:18, p3:15,  p2:2  },
+  { s:'💎', w:12, p3:30,  p2:3  },
+  { s:'7️⃣', w:8,  p3:100, p2:5  },
+  { s:'👑', w:4,  p3:250, p2:10 },
+];
+const TOTAL_W = SYMBOLS.reduce((a, b) => a + b.w, 0);
+function pickSymbol(){
+  let r = Math.random() * TOTAL_W;
+  for (const s of SYMBOLS){ if ((r -= s.w) < 0) return s; }
+  return SYMBOLS[0];
+}
+
+let spinning = false;
+$('slotSpin').onclick = async () => {
+  if (spinning) return;
+  const bet = Math.floor(Number($('slotBet').value));
+  if (!bet || bet < 1) return say('slotMsg', 'Ievadi derīgu likmi.', 'lose');
+  if (!debit(bet)) return say('slotMsg', 'Nepietiek līdzekļu.', 'lose');
+
+  spinning = true;
+  $('slotSpin').disabled = true;
+  say('slotMsg', 'Griežas...', 'info');
+
+  const reels = [$('reel0'), $('reel1'), $('reel2')];
+  reels.forEach(r => r.classList.add('spin'));
+
+  const timer = setInterval(() => {
+    reels.forEach(r => r.textContent = pickSymbol().s);
+  }, 65);
+
+  await sleep(1300);
+  const result = [];
+  for (let i = 0; i < 3; i++){
+    result.push(pickSymbol());
+    clearInterval(timer);
+    reels[i].textContent = result[i].s;
+    reels[i].classList.remove('spin');
+    // continue flicker on remaining reels
+    if (i < 2){
+      const t2 = setInterval(() => {
+        for (let j = i + 1; j < 3; j++) reels[j].textContent = pickSymbol().s;
+      }, 65);
+      await sleep(420);
+      clearInterval(t2);
+    }
+  }
+
+  const [a, b, c] = result;
+  let win = 0, label = '';
+  if (a.s === b.s && b.s === c.s){
+    win = bet * a.p3;
+    label = `TRĪS VIENĀDI! +${win} €`;
+  } else if (a.s === b.s || b.s === c.s || a.s === c.s){
+    const pair = (a.s === b.s) ? a : (b.s === c.s ? b : a);
+    win = bet * pair.p2;
+    label = `Pāris ${pair.s} · +${win} €`;
+  } else {
+    label = `Nekas · −${bet} €`;
+  }
+
+  if (win > 0){ credit(win); say('slotMsg', label, 'win'); }
+  else say('slotMsg', label, 'lose');
+
+  spinning = false;
+  $('slotSpin').disabled = false;
+};
+
+/* ============ BLACKJACK ============ */
+const SUITS = ['♠','♥','♦','♣'];
+const RANKS = [['2',2],['3',3],['4',4],['5',5],['6',6],['7',7],['8',8],['9',9],['10',10],['J',10],['Q',10],['K',10],['A',11]];
+const BJ = { deck:[], player:[], dealer:[], bet:0, live:false };
+
+function newDeck(){
+  BJ.deck = [];
+  for (const s of SUITS) for (const [r, v] of RANKS) BJ.deck.push({ r, s, v });
+  for (let i = BJ.deck.length - 1; i > 0; i--){
+    const j = rand(i + 1);
+    [BJ.deck[i], BJ.deck[j]] = [BJ.deck[j], BJ.deck[i]];
+  }
+}
+function handValue(hand){
+  let total = 0, aces = 0;
+  for (const c of hand){
+    total += c.v;
+    if (c.r === 'A') aces++;
+  }
+  while (total > 21 && aces > 0){ total -= 10; aces--; }
+  return total;
+}
+function cardEl(card, hidden){
+  const d = document.createElement('div');
+  d.className = 'card' + (hidden ? ' back' : '') + ((card.s === '♥' || card.s === '♦') ? ' red' : '');
+  d.textContent = hidden ? '' : card.r + card.s;
+  return d;
+}
+function drawCards(){
+  const pc = $('playerCards'), dc = $('dealerCards');
+  pc.innerHTML = ''; dc.innerHTML = '';
+  BJ.player.forEach(c => pc.appendChild(cardEl(c, false)));
+  BJ.dealer.forEach((c, i) => dc.appendChild(cardEl(c, BJ.live && i === 1)));
+  $('playerScore').textContent = BJ.player.length ? handValue(BJ.player) : '—';
+  $('dealerScore').textContent = BJ.dealer.length
+    ? (BJ.live ? handValue([BJ.dealer[0]]) : handValue(BJ.dealer)) : '—';
+}
+function bjLock(on){
+  $('bjHit').disabled = !on;
+  $('bjStand').disabled = !on;
+  $('bjDeal').disabled = on;
+}
+
+$('bjDeal').onclick = () => {
+  if (BJ.live) return;
+  const bet = Math.floor(Number($('bjBet').value));
+  if (!bet || bet < 1) return say('bjMsg', 'Ievadi derīgu likmi.', 'lose');
+  if (!debit(bet)) return say('bjMsg', 'Nepietiek līdzekļu.', 'lose');
+
+  BJ.bet = bet; BJ.player = []; BJ.dealer = []; BJ.live = true;
+  newDeck();
+  BJ.player.push(BJ.deck.pop(), BJ.deck.pop());
+  BJ.dealer.push(BJ.deck.pop(), BJ.deck.pop());
+  drawCards();
+  bjLock(true);
+  say('bjMsg', `Likme ${bet} €`, 'info');
+
+  if (handValue(BJ.player) === 21) setTimeout(() => bjStand(), 300);
+};
+
+function bjStand(){
+  if (!BJ.live) return;
+  BJ.live = false;
+  drawCards();
+  const pv = handValue(BJ.player);
+
+  if (pv > 21){
+    say('bjMsg', `Kārts pāri (${pv}) · −${BJ.bet} €`, 'lose');
+    bjLock(false); return;
+  }
+
+  const step = async () => {
+    while (handValue(BJ.dealer) < 17){
+      BJ.dealer.push(BJ.deck.pop());
+      drawCards();
+      await sleep(420);
+    }
+    const dv = handValue(BJ.dealer);
+    if (dv > 21){
+      credit(BJ.bet * 2);
+      say('bjMsg', `Dīleris pārsniedza (${dv}) · +${BJ.bet} €`, 'win');
+    } else if (dv > pv){
+      say('bjMsg', `Dīleris ${dv} pret ${pv} · −${BJ.bet} €`, 'lose');
+    } else if (dv < pv){
+      credit(BJ.bet * 2);
+      say('bjMsg', `Tu ${pv} pret ${dv} · +${BJ.bet} €`, 'win');
+    } else {
+      credit(BJ.bet);
+      say('bjMsg', `Neizšķirts ${pv}:${dv} · likme atgriezta`, 'info');
+    }
+    bjLock(false);
+  };
+  step();
+}
+$('bjStand').onclick = bjStand;
+
+$('bjHit').onclick = () => {
+  if (!BJ.live) return;
+  BJ.player.push(BJ.deck.pop());
+  drawCards();
+  const pv = handValue(BJ.player);
+  if (pv > 21){
+    BJ.live = false;
+    drawCards();
+    say('bjMsg', `Pāri! (${pv}) · −${BJ.bet} €`, 'lose');
+    bjLock(false);
+  } else if (pv === 21){
+    bjStand();
+  }
+};
+
+/* ============ ROULETTE ============ */
+const RED = new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
+const bets = [];
+let chipValue = 10;
+let roulBusy = false;
+
+(function buildBoard(){
+  const g = $('rgrid');
+  const zero = document.createElement('div');
+  zero.className = 'spot zero';
+  zero.textContent = '0';
+  zero.dataset.type = 'straight'; zero.dataset.val = '0';
+  g.appendChild(zero);
+
+  for (let n = 1; n <= 36; n++){
+    const d = document.createElement('div');
+    d.className = 'spot ' + (RED.has(n) ? 'r' : 'b');
+    d.textContent = n;
+    d.dataset.type = 'straight'; d.dataset.val = String(n);
+    g.appendChild(d);
+  }
+
+  const out = $('outside');
+  const defs = [
+    ['1–12', 'dozen', '1'], ['13–24', 'dozen', '2'], ['25–36', 'dozen', '3'],
+    ['SARKANS', 'red', ''], ['MELNS', 'black', ''],
+    ['PĀRĀKS', 'odd', ''], ['NEPĀRĀKS', 'even', ''],
+    ['1–18', 'low', ''], ['19–36', 'high', ''],
+  ];
+  defs.forEach(([label, type, val]) => {
+    const d = document.createElement('div');
+    d.className = 'spot out';
+    d.textContent = label;
+    d.dataset.type = type; d.dataset.val = val;
+    out.appendChild(d);
+  });
+
+  document.querySelectorAll('.spot').forEach(s => {
+    s.onclick = () => {
+      if (roulBusy) return;
+      if (chipValue > balance) return say('roulMsg', 'Nepietiek līdzekļu.', 'lose');
+      debit(chipValue);
+      bets.push({ type: s.dataset.type, val: s.dataset.val, amount: chipValue, el: s });
+      refreshRoulette();
+    };
+  });
+})();
+
+document.querySelectorAll('.chip').forEach(c => {
+  c.onclick = () => {
+    document.querySelectorAll('.chip').forEach(x => x.classList.remove('sel'));
+    c.classList.add('sel');
+    chipValue = Number(c.dataset.v);
+  };
+});
+
+function refreshRoulette(){
+  document.querySelectorAll('.spot').forEach(s => {
+    const old = s.querySelector('.chip-badge');
+    if (old) old.remove();
+  });
+  const grouped = {};
+  bets.forEach(b => {
+    const key = b.type + '|' + b.val;
+    grouped[key] = (grouped[key] || 0) + b.amount;
+  });
+  document.querySelectorAll('.spot').forEach(s => {
+    const amt = grouped[s.dataset.type + '|' + s.dataset.val];
+    if (amt){
+      const badge = document.createElement('div');
+      badge.className = 'chip-badge';
+      badge.textContent = amt;
+      s.appendChild(badge);
+    }
+  });
+  const total = bets.reduce((a, b) => a + b.amount, 0);
+  $('roulTotal').textContent = 'Kopējā likme: ' + total + ' €';
+}
+
+$('roulClear').onclick = () => {
+  if (roulBusy) return;
+  const total = bets.reduce((a, b) => a + b.amount, 0);
+  credit(total);
+  bets.length = 0;
+  refreshRoulette();
+  say('roulMsg', 'Likmes notīrītas.', 'info');
+};
+
+$('roulSpin').onclick = async () => {
+  if (roulBusy) return;
+  if (!bets.length) return say('roulMsg', 'Uzliec vismaz vienu likmi.', 'lose');
+
+  roulBusy = true;
+  const num = rand(37);
+  const wheel = $('wheelNum');
+  wheel.className = 'wheel-num spinning';
+
+  for (let i = 0; i < 22; i++){
+    const t = rand(37);
+    wheel.textContent = t;
+    await sleep(45 + i * 6);
+  }
+  await sleep(220);
+
+  const color = num === 0 ? 'green' : (RED.has(num) ? 'red' : 'black');
+  wheel.className = 'wheel-num ' + color;
+  wheel.textContent = num;
+
+  let payout = 0, stake = 0;
+  for (const b of bets){
+    stake += b.amount;
+    let win = false, mult = 0;
+    if (b.type === 'straight' && Number(b.val) === num){ win = true; mult = 36; }
+    else if (b.type === 'red' && color === 'red'){ win = true; mult = 2; }
+    else if (b.type === 'black' && color === 'black'){ win = true; mult = 2; }
+    else if (b.type === 'odd' && num !== 0 && num % 2 === 1){ win = true; mult = 2; }
+    else if (b.type === 'even' && num !== 0 && num % 2 === 0){ win = true; mult = 2; }
+    else if (b.type === 'low' && num >= 1 && num <= 18){ win = true; mult = 2; }
+    else if (b.type === 'high' && num >= 19 && num <= 36){ win = true; mult = 2; }
+    else if (b.type === 'dozen' && num !== 0 && Math.ceil(num / 12) === Number(b.val)){ win = true; mult = 3; }
+    if (win) payout += b.amount * mult;
+  }
+
+  const net = payout - stake;
+  if (payout > 0) credit(payout);
+  bets.length = 0;
+  refreshRoulette();
+
+  if (net > 0) say('roulMsg', `${num} ${color === 'red' ? 'sarkans' : color === 'black' ? 'melns' : 'zaļš'} · +${net} €`, 'win');
+  else if (net === 0) say('roulMsg', `${num} · likme atgriezta`, 'info');
+  else say('roulMsg', `${num} · −${Math.abs(net)} €`, 'lose');
+
+  const h = document.createElement('span');
+  h.textContent = num;
+  h.style.color = color === 'red' ? '#e05c4a' : color === 'green' ? '#3ee08b' : '#bbb';
+  h.style.fontWeight = '800';
+  $('roulHist').prepend(h);
+  if ($('roulHist').children.length > 24) $('roulHist').lastChild.remove();
+
+  roulBusy = false;
+};
+
+/* ============ COIN ============ */
+let coinBusy = false;
+document.querySelectorAll('[data-side]').forEach(b => {
+  b.onclick = async () => {
+    if (coinBusy) return;
+    const bet = Math.floor(Number($('coinBet').value));
+    if (!bet || bet < 1) return say('coinMsg', 'Ievadi derīgu likmi.', 'lose');
+    if (!debit(bet)) return say('coinMsg', 'Nepietiek līdzekļu.', 'lose');
+
+    coinBusy = true;
+    const coin = $('coin');
+    coin.classList.add('flip');
+    say('coinMsg', 'Met...', 'info');
+    await sleep(1800);
+
+    const res = Math.random() < 0.5 ? 'cipars' : 'ģerbonis';
+    coin.classList.remove('flip');
+    coin.textContent = res === 'cipars' ? '1' : '🛡️';
+
+    if (res === b.dataset.side){
+      credit(bet * 2);
+      say('coinMsg', `${res.toUpperCase()} · +${bet} €`, 'win');
+    } else {
+      say('coinMsg', `${res.toUpperCase()} · −${bet} €`, 'lose');
+    }
+    coinBusy = false;
+  };
+});
+
+/* ============ DICE ============ */
+const FACES = ['⚀','⚁','⚂','⚃','⚄','⚅'];
+let diceBusy = false;
+document.querySelectorAll('[data-dice]').forEach(b => {
+  b.onclick = async () => {
+    if (diceBusy) return;
+    const bet = Math.floor(Number($('diceBet').value));
+    if (!bet || bet < 1) return say('diceMsg', 'Ievadi derīgu likmi.', 'lose');
+    if (!debit(bet)) return say('diceMsg', 'Nepietiek līdzekļu.', 'lose');
+
+    diceBusy = true;
+    const d0 = $('die0'), d1 = $('die1');
+    d0.classList.add('roll'); d1.classList.add('roll');
+    say('diceMsg', 'Met...', 'info');
+
+    const tick = setInterval(() => {
+      d0.textContent = FACES[rand(6)];
+      d1.textContent = FACES[rand(6)];
+    }, 70);
+    await sleep(1600);
+    clearInterval(tick);
+
+    const a = rand(6) + 1, b2 = rand(6) + 1;
+    d0.textContent = FACES[a - 1];
+    d1.textContent = FACES[b2 - 1];
+    d0.classList.remove('roll'); d1.classList.remove('roll');
+
+    const sum = a + b2;
+    const pick = b.dataset.dice;
+    let win = 0;
+    if (pick === 'low' && sum < 7) win = bet * 2;
+    if (pick === 'high' && sum > 7) win = bet * 2;
+    if (pick === 'seven' && sum === 7) win = bet * 5;
+
+    if (win){
+      credit(win);
+      say('diceMsg', `${a} + ${b2} = ${sum} · +${win - bet} €`, 'win');
+    } else {
+      say('diceMsg', `${a} + ${b2} = ${sum} · −${bet} €`, 'lose');
+    }
+    diceBusy = false;
+  };
+});
+</script>
+</body>
+</html>
