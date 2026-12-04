@@ -443,6 +443,20 @@
         <button class="btn sm" id="adminResetAll">Notīrīt bilances</button>
         <button class="btn sm danger" id="adminWipe">Dzēst visu</button>
       </div>
+      <details style="margin:8px 0 12px;padding:9px;border:1px solid var(--line);border-radius:10px">
+        <summary style="cursor:pointer;color:var(--muted);font-size:.78rem;font-weight:800">Papildu pārvaldība</summary>
+        <div class="row" style="margin-top:10px">
+          <input id="adminBulkAmount" type="number" min="0" value="5000" placeholder="Summa" style="flex:1;min-width:100px">
+          <button class="btn sm" id="adminAddAll">Pievienot visiem</button>
+          <button class="btn sm" id="adminSetAll">Iestatīt visiem</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn sm" id="adminExport">Lejupielādēt kopiju</button>
+          <button class="btn sm" id="adminMyReset">Atjaunot manu bilanci</button>
+        </div>
+        <p class="hint" style="margin-top:7px">Izmaiņas attiecas uz spēles virtuālajiem kontiem.</p>
+      </details>
+      <input id="adminSearch" type="search" placeholder="Meklēt spēlētāju..." style="width:100%;margin-bottom:8px">
       <div id="adminList" class="admin-list"></div>
     </div>
   </div>
@@ -1005,7 +1019,9 @@ async function adminLoad(){
   try{
     const data = await fdb('/users.json');
     if (!data) return (box.innerHTML = '<div class="msg info">Nav spēlētāju.</div>');
+    const searchText = ($('adminSearch')?.value || '').trim().toLowerCase();
     const rows = Object.entries(data).map(([k, v]) => ({ key: k, name: v.name || k, balance: Number(v.balance) || 0 }))
+      .filter(r => !searchText || r.name.toLowerCase().includes(searchText) || r.key.toLowerCase().includes(searchText))
       .sort((a, b) => b.balance - a.balance);
 
     box.innerHTML = '';
@@ -1046,6 +1062,62 @@ async function adminLoad(){
 }
 $('adminRefresh').onclick = adminLoad;
 
+$('adminSearch').addEventListener('input', adminLoad);
+
+$('adminAddAll').onclick = async () => {
+  const amount = Math.floor(Number($('adminBulkAmount').value));
+  if (!Number.isFinite(amount) || amount < 1) return toast('Ievadi derīgu summu.', true);
+  if (!confirm('Pievienot ' + amount.toLocaleString('lv-LV') + ' € visiem spēlētājiem?')) return;
+  try {
+    const data = await fdb('/users.json') || {};
+    for (const [k, user] of Object.entries(data)) {
+      const next = Math.max(0, Number(user.balance) || 0) + amount;
+      await fdb(`/users/${k}/balance.json`, 'PUT', next);
+      if (me && me.key === k) balance = next;
+    }
+    if (me) renderBalance();
+    toast('Summa pievienota visiem kontiem.');
+    adminLoad();
+  } catch (e) { toast('Neizdevās atjaunināt visus kontus.', true); }
+};
+
+$('adminSetAll').onclick = async () => {
+  const amount = Math.floor(Number($('adminBulkAmount').value));
+  if (!Number.isFinite(amount) || amount < 0) return toast('Ievadi derīgu summu.', true);
+  if (!confirm('Iestatīt VISU spēlētāju bilanci uz ' + amount.toLocaleString('lv-LV') + ' €?')) return;
+  try {
+    const data = await fdb('/users.json') || {};
+    for (const k of Object.keys(data)) {
+      await fdb(`/users/${k}/balance.json`, 'PUT', amount);
+      if (me && me.key === k) balance = amount;
+    }
+    if (me) renderBalance();
+    toast('Visu kontu bilances atjauninātas.');
+    adminLoad();
+  } catch (e) { toast('Neizdevās atjaunināt visus kontus.', true); }
+};
+
+$('adminExport').onclick = async () => {
+  try {
+    const data = await fdb('/users.json') || {};
+    const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), users: data }, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'venice-casino-backup.json'; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast('Konta kopija sagatavota.');
+  } catch (e) { toast('Neizdevās izveidot kopiju.', true); }
+};
+
+$('adminMyReset').onclick = async () => {
+  if (!me) return toast('Nav pieslēgta konta.', true);
+  if (!confirm('Atjaunot Tavu bilanci uz 1000 €?')) return;
+  balance = 1000;
+  renderBalance();
+  try { await fdb(`/users/${me.key}/balance.json`, 'PUT', 1000); toast('Tava bilance atjaunota.'); }
+  catch (e) { toast('Neizdevās saglabāt bilanci.', true); }
+};
+
 $('adminResetAll').onclick = async () => {
   if (!confirm('Visiem spēlētājiem bilance tiks nomainīta uz 1000 €. Turpināt?')) return;
   try{
@@ -1080,6 +1152,27 @@ document.addEventListener('keydown', e => {
       $('adminLogin').style.display = 'none';
       $('adminPanel').style.display = 'block';
       adminLoad();
+    }
+  }
+});
+
+// Telefoniem: pieci pieskārieni ekrāna augšējā labajā stūrī.
+let hiddenTapCount = 0;
+let hiddenTapTimer = null;
+document.addEventListener('pointerdown', e => {
+  if (e.clientX > window.innerWidth * 0.8 && e.clientY < window.innerHeight * 0.2) {
+    hiddenTapCount++;
+    clearTimeout(hiddenTapTimer);
+    hiddenTapTimer = setTimeout(() => { hiddenTapCount = 0; }, 2500);
+    if (hiddenTapCount >= 5) {
+      hiddenTapCount = 0;
+      clearTimeout(hiddenTapTimer);
+      $('adminModal').classList.add('open');
+      if (adminAuthed) {
+        $('adminLogin').style.display = 'none';
+        $('adminPanel').style.display = 'block';
+        adminLoad();
+      }
     }
   }
 });
