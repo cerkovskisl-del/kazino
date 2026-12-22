@@ -283,6 +283,119 @@
   .wheel-num{position:relative;z-index:1}
   .balance{transition:.2s}
   #adminOpen{display:none!important}\n</style>
+<style>
+div.wheel-out{height:auto;transform:none;display:flex;flex-direction:column;align-items:center}
+.wheel-out .ring,div.wheel-out::after{display:none}
+#wh{width:min(320px,100%);border-radius:50%;transform:perspective(800px) rotateX(48deg);margin:-40px 0;box-shadow:0 8px 0 #b8912a,0 18px 0 #5c470d,0 40px 40px #000b}
+.wheel-out .wheel-num{transform:none;width:70px;height:70px;font-size:1.6rem;margin-top:14px}
+#cr{width:100%;border-radius:14px;background:radial-gradient(#10281c,#030806);border:2px solid var(--line);box-shadow:0 10px 0 #0b1d14,0 24px 30px #000a;margin-bottom:10px}
+.cab{position:relative;max-width:500px;margin:0 auto;padding-right:54px}
+.cab::before{content:"";display:block;height:14px;margin-bottom:12px;background:radial-gradient(circle,#fbeaa0 4px,transparent 5px) 0 0/24px 14px;animation:mq .6s steps(2) infinite}
+@keyframes mq{to{background-position:24px 0}}
+.lever{position:absolute;right:12px;top:35%;width:14px;height:80px;border:0;border-radius:7px;background:linear-gradient(90deg,#777,#eee,#777);cursor:pointer;transform-origin:bottom;transition:transform .25s}
+.lever::before{content:"";position:absolute;top:-22px;left:-10px;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9b8d,#8c1b28 70%)}
+.lever.pull{transform:perspective(300px) rotateX(-125deg)}
+.rain{position:fixed;top:-40px;z-index:95;width:28px;height:28px;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 35% 30%,#fbeaa0,#b8912a 70%);border:2px solid #fbeaa0;animation:rain 2.4s ease-in forwards}
+@keyframes rain{to{transform:translateY(115vh) rotateY(1440deg) rotateX(500deg)}}
+.big{position:fixed;inset:35% 0 auto;z-index:96;text-align:center;font-size:clamp(2rem,9vw,4.5rem);font-weight:900;color:#fbeaa0;pointer-events:none;text-shadow:0 3px 0 #b8912a,0 6px 0 #5c470d,0 16px 24px #000;animation:big 2.6s forwards}
+@keyframes big{0%{transform:perspective(500px) translateZ(-900px) rotateX(70deg);opacity:0}25%,80%{transform:none;opacity:1}100%{opacity:0}}
+.lvl{display:flex;gap:10px;align-items:center;margin-top:14px;font-size:.75rem;font-weight:800;color:var(--gold-2)}
+.lvl span{flex:1;height:9px;border-radius:9px;background:#000a;overflow:hidden}
+.lvl i{display:block;height:100%;background:var(--gold);transition:width .4s}
+</style>
+<style>
+body::before{background:radial-gradient(circle at 20% 0%,rgba(var(--tc,30,132,73),.45),transparent 55%),radial-gradient(circle at 50% 120%,rgba(var(--tc,30,132,73),.4),transparent 60%)}
+#qBox h3{font-size:.8rem;color:var(--gold);margin:20px 0 10px}
+#qBox progress{display:block;width:100%;height:8px;margin-top:6px;accent-color:#e0bb4f}
+.gift{font-size:5rem;text-align:center;animation:gf 3s ease-in-out infinite}
+.gift.used{animation:none;filter:grayscale(1);opacity:.4}
+@keyframes gf{50%{transform:perspective(400px) rotateY(35deg) translateY(-8px)}}
+#gift{display:block;margin:0 auto}
+.badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.badge{padding:12px 6px;border-radius:12px;text-align:center;font-size:.7rem;font-weight:800;background:#0006;box-shadow:0 5px 0 #000a;filter:grayscale(1);opacity:.45}
+.badge b{display:block;font-size:2rem}
+.badge.on{filter:none;opacity:1;border:1px solid var(--gold)}
+#next{margin-top:8px;font-size:.75rem;color:var(--gold-2);cursor:pointer;font-weight:800}
+</style>
+<style>
+#lvT::after{content:" (" attr(data-tier) ")"}
+#p-q h3{font-size:.8rem;color:var(--gold);margin:20px 0 10px}
+body.t1 header,body.t1 .panel{border:2px solid var(--gold)}
+body.t1 header,body.t1 .panel.active{box-shadow:0 0 28px var(--line),0 7px 0 #0b1d14}
+body.t2 header{position:relative;overflow:hidden}
+body.t2 header::after{content:"";position:absolute;top:0;bottom:0;left:-90px;width:60px;background:linear-gradient(90deg,transparent,#fff6,transparent);animation:sw 3.5s infinite;pointer-events:none}
+@keyframes sw{60%,100%{left:120%}}
+body.t2 .btn.gold,body.t2 .tab.active{background:linear-gradient(110deg,var(--gold) 35%,#fff 50%,var(--gold) 65%);background-size:250% 100%;animation:sh 2.5s linear infinite}
+@keyframes sh{from{background-position:150% 0}to{background-position:-100% 0}}
+.fly{display:none;position:fixed;bottom:-60px;z-index:-1;font-size:2rem;font-style:normal;pointer-events:none;animation:fl 11s linear infinite}
+body.t3 .fly{display:block}
+@keyframes fl{to{transform:translateY(-120vh) rotateY(900deg) rotateZ(220deg)}}
+body.t3 .panel.active{animation:glow 1.8s ease-in-out infinite alternate}
+@keyframes glow{to{box-shadow:0 0 55px var(--gold),0 7px 0 #0b1d14}}
+.spark{position:fixed;z-index:99;pointer-events:none;color:var(--gold-2);font-style:normal;animation:sp .7s forwards}
+@keyframes sp{to{transform:translateY(30px) rotate(180deg) scale(0);opacity:0}}
+body.t4 .brand{background:linear-gradient(90deg,#fff,var(--gold),#b78bff,#fff);background-size:300%;-webkit-background-clip:text;background-clip:text;animation:sh 3s linear infinite}
+body.t5::after{opacity:1;background:linear-gradient(120deg,#f0a4,#0cf4,#5f94,#fc04,#f0a4);background-size:300% 300%;animation:sh 7s linear infinite}
+body.t5 header,body.t5 .reels,body.t5 nav{animation:hue 5s linear infinite}
+@keyframes hue{to{filter:hue-rotate(360deg)}}
+body.t5 #hName::before{content:"👑 "}
+@media(prefers-reduced-motion:reduce){.fly,.spark{display:none!important}}
+</style>
+<style>
+.jp{margin-top:14px;text-align:center;padding:12px;border-radius:16px;border:2px solid var(--gold);background:#0008;box-shadow:0 6px 0 #0b1d14,0 0 26px var(--line)}
+.jp small,.jp span{display:block;color:var(--muted);font-weight:800;font-size:.68rem}
+.jp b{font-size:2.4rem;color:var(--gold-2);text-shadow:0 2px 0 #8a6b18,0 4px 0 #5c470d,0 8px 12px #000}
+.jp em{display:block;font-style:normal;font-weight:900;color:#ff8a3d}
+.risk{display:none;position:fixed;left:50%;bottom:80px;margin-left:-130px;width:260px;z-index:80;padding:16px;font-size:.95rem}
+.risk.spin{animation:rsk .3s linear infinite}
+@keyframes rsk{to{transform:rotateY(360deg)}}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;800&family=Marcellus&display=swap" rel="stylesheet">
+<style>
+body,button,input{font-family:Manrope,"Segoe UI",system-ui,sans-serif}
+.brand,h2,.gate-card .logo,.big{font-family:Marcellus,Georgia,serif}
+:focus-visible{outline:2px solid var(--gold-2);outline-offset:3px}
+nav{position:sticky;top:8px;z-index:20;flex-wrap:nowrap;overflow-x:auto;padding:6px 6px 12px;border-radius:16px;background:#000c}
+.tab{flex:1 0 auto}
+.how{color:var(--muted);font-size:.8rem;margin:-8px 0 16px;line-height:1.5}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:16px}
+.stats div{background:#0006;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:.7rem;color:var(--muted)}
+.stats b{display:block;font-size:1.3rem;color:var(--gold-2)}
+body.calm .fly,body.calm .spark,body.calm .rain,body.calm header::after{display:none!important}
+body.calm *{animation-iteration-count:1!important}
+@media(max-width:640px){body{padding-bottom:100px}.wrap>nav{position:fixed;top:auto;bottom:6px;left:6px;right:6px;margin:0}.toast{bottom:96px}.risk{bottom:150px}}
+</style>
+<style>.rgrid{grid-template-columns:36px repeat(12,minmax(0,1fr))}.risk{position:static;display:none;margin:10px 0 0;width:260px}.jp{padding:6px 10px}.jp b{font-size:1.6rem}</style>
+<style>
+@media(min-width:641px){nav{flex-wrap:wrap}}
+#plc{display:block;width:100%;max-width:600px;margin:0 auto;border-radius:16px;background:radial-gradient(#14301f,#030806);box-shadow:0 10px 0 #0b1d14,0 24px 30px #000a}
+.mines{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-width:380px;margin:0 auto;perspective:800px}
+.tile{aspect-ratio:1;position:relative;border:0;background:none;cursor:pointer;transform-style:preserve-3d;transition:transform .4s}
+.tile span{position:absolute;inset:0;display:grid;place-items:center;border-radius:10px;font-size:1.7rem;backface-visibility:hidden;background:linear-gradient(#2c6b4a,#16402c);box-shadow:0 5px 0 #0b1d14}
+.tile span+span{transform:rotateY(180deg);background:#0b1c14;border:2px solid var(--gold)}
+.tile.open{transform:rotateY(180deg)}
+.tile.bad span+span{background:#8c1b28}
+#feed{min-height:20px;margin-top:10px;text-align:center;font-weight:800;font-size:.8rem;color:var(--gold-2)}
+</style>
+<style>
+.wrap>nav{display:none!important}
+.dock{position:sticky;top:8px;z-index:20;display:flex;gap:8px;margin:14px 0;padding:8px 8px 12px;border-radius:16px;background:#000c;border:1px solid var(--line)}
+.dock .btn{flex:1;white-space:nowrap;padding:10px 4px}
+#p-home{background:none;border:0;box-shadow:none;padding:6px 0}
+#hi{font:400 1.8rem Marcellus,Georgia,serif;margin:6px 0 20px;text-align:center}
+.halls{display:grid;grid-template-columns:repeat(4,1fr);gap:56px 16px;padding-bottom:40px;perspective:900px}
+.gm{height:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:3px solid var(--gold);border-radius:110px 110px 14px 14px;cursor:pointer;color:#fff;font-family:inherit;background:radial-gradient(circle at 50% 30%,#fff4,transparent 55%),linear-gradient(var(--a),#07100c);box-shadow:inset 0 0 0 4px #0007,0 8px 0 #5c470d;transition:transform .15s;-webkit-box-reflect:below 10px linear-gradient(transparent 75%,#0005)}
+.gm b{font-size:3.6rem;filter:drop-shadow(0 8px 6px #000)}
+.gm span{font:400 1.3rem Marcellus,Georgia,serif}
+.gm small{color:var(--gold-2);font-weight:800;font-size:.72rem}
+.panel.active{animation:enter .45s cubic-bezier(.2,.9,.3,1)}
+@keyframes enter{from{opacity:0;transform:perspective(900px) rotateX(-16deg) translateY(40px) scale(.95)}}
+body:not(.home) #feed,body:not(.home) #next{display:none}
+body:not(.home) .jp{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px;padding:4px 10px}
+body:not(.home) .jp b{font-size:1.2rem}
+body:not(.home) .jp span{display:none}
+@media(max-width:640px){.halls{grid-template-columns:repeat(2,1fr)}.dock{position:fixed;top:auto;bottom:6px;left:6px;right:6px;margin:0}}
+</style>
 </head>
 <body>
 
@@ -889,9 +1002,8 @@ $('roulSpin').onclick = async () => {
   roulBusy = true;
   const num = rand(37);
   const wheel = $('wheelNum');
-  wheel.className = 'wheel-num spinning';
-  for (let i = 0; i < 22; i++){ wheel.textContent = rand(37); await sleep(45 + i * 6); }
-  await sleep(220);
+  wheel.className = 'wheel-num'; wheel.textContent = '—';
+  await spinWheel(num);
 
   const color = num === 0 ? 'green' : (RED.has(num) ? 'red' : 'black');
   wheel.className = 'wheel-num ' + color; wheel.textContent = num;
@@ -1298,6 +1410,516 @@ const repB=document.createElement('button');repB.className='btn';repB.textConten
 $('roulClear').after(undoB,repB);
 undoB.onclick=()=>{if(roulBusy||!bets.length)return;credit(bets.pop().amount);refreshRoulette()};
 repB.onclick=()=>{if(roulBusy||!lastBets.length||bets.length)return;const t=lastBets.reduce((a,b)=>a+b.amount,0);if(!debit(t))return say('roulMsg','Nepietiek līdzekļu.','lose');lastBets.forEach(b=>bets.push({...b}));refreshRoulette()};
+</script>
+<style id="v3css">
+  /* ===== 3D ===== */
+  body::before{animation:none}
+  .floor{position:fixed;left:-50%;right:-50%;bottom:0;height:55vh;z-index:-1;pointer-events:none;transform-origin:bottom;transform:perspective(500px) rotateX(62deg);
+    background:linear-gradient(var(--line) 2px,transparent 2px) 0 0/70px 70px,linear-gradient(90deg,var(--line) 2px,transparent 2px) 0 0/70px 70px;
+    -webkit-mask:linear-gradient(transparent,#000);mask:linear-gradient(transparent,#000)}
+  header,.panel{box-shadow:0 1px 0 #2c5540,0 7px 0 #0b1d14,0 30px 50px rgba(0,0,0,.65)}
+  header{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .2s}
+  .btn,.tab,.spot,.chip{box-shadow:0 5px 0 rgba(0,0,0,.65)}
+  .btn:active:not(:disabled),.tab:active,.spot:active,.chip:active{transform:translateY(4px);box-shadow:0 1px 0 #000}
+  .btn.gold,.tab.active{box-shadow:0 5px 0 #7a5f14,0 10px 22px rgba(224,187,79,.3)}
+  .chip{border:5px dashed #fff8}
+  /* slots */
+  .reels{transform:perspective(900px) rotateX(9deg);box-shadow:0 14px 0 #5c470d,0 34px 40px #000a,inset 0 0 40px #000}
+  .reel{display:block;container-type:size;perspective:600px;background:#14241b}
+  .reel.hit{animation:hit .5s 4}
+  .drum{position:absolute;inset:0;transform-style:preserve-3d;transform:translateZ(-93cqh) rotateX(0deg)}
+  .face{position:absolute;left:0;right:0;top:25%;height:50%;display:grid;place-items:center;backface-visibility:hidden;
+    background:linear-gradient(#d8dbd3,#fff 50%,#d8dbd3);border-bottom:1px solid #aaa}
+  .reel::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#000c,transparent 35%,transparent 65%,#000c)}
+  /* cards */
+  .cards{perspective:700px}
+  .card{transform:rotateX(18deg);box-shadow:0 2px 0 #bbb,0 4px 0 #888,0 16px 18px #0009}
+  .card.new{animation:deal3 .55s ease-out}
+  @keyframes deal3{from{opacity:0;transform:translate3d(120px,-80px,200px) rotateY(180deg) rotateZ(40deg)}}
+  /* roulette */
+  .wheel-out{height:200px;transform-style:preserve-3d;transform:perspective(700px) rotateX(48deg)}
+  .ring{box-shadow:0 5px 0 #b8912a,0 10px 0 #8a6b18,0 16px 0 #5c470d,0 34px 30px #000b,inset 0 0 30px #000;transition:transform 2.5s cubic-bezier(.1,.6,.2,1)}
+  .ring::after{display:none}
+  .wheel-out::after{content:"▼";position:absolute;top:0;left:50%;margin-left:-8px;color:#fff;transform:translateZ(30px)}
+  .wheel-num{transform:translateZ(45px) rotateX(-48deg)}
+  .wheel-num.spinning{animation:none}
+  /* coin and dice */
+  .coin3,.stage{width:118px;height:118px;perspective:700px}
+  .coinb,.cube{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform 1.8s cubic-bezier(.2,.7,.3,1)}
+  .coinb i{position:absolute;inset:0;border-radius:50%;background:#8a6b18;font-style:normal;transform:translateZ(var(--z))}
+  .coinb b{position:absolute;inset:0;display:grid;place-items:center;border-radius:50%;font-size:2.6rem;color:#3d2f06;border:6px double #7a5f14;
+    background:radial-gradient(circle at 35% 28%,#fbeaa0,#b8912a 75%);backface-visibility:hidden;transform:translateZ(8px)}
+  .coinb b+b{transform:rotateY(180deg) translateZ(8px)}
+  .toss{animation:toss 1.8s ease-in-out}
+  @keyframes toss{45%{transform:translateY(-90px) scale(1.25)}}
+  .stage{width:80px;height:80px}
+  .tilt{width:100%;height:100%;transform-style:preserve-3d;transform:rotateX(-22deg) rotateY(-24deg)}
+  .cube>div{position:absolute;inset:0;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:9px;background:#fafaf5;border:2px solid #c9c9bd;border-radius:12px;box-shadow:inset 0 0 14px #0003;backface-visibility:hidden}
+  .cube span{width:13px;height:13px;border-radius:50%;background:#15230f;place-self:center}
+  @media(prefers-reduced-motion:reduce){.drum,.cube,.coinb,.ring{transition-duration:.01s!important}.toss,.card.new{animation:none}}
+
+  /* viss pārējais 3D */
+  .gate{perspective:900px}
+  .gate-card,.modal-card{transform:perspective(900px) rotateX(5deg);box-shadow:0 2px 0 #2c5540,0 12px 0 #0b1d14,0 45px 70px #000c}
+  .brand,.gate-card .logo{filter:drop-shadow(0 1px 0 #8a6b18) drop-shadow(0 2px 0 #6b520f) drop-shadow(0 3px 0 #453508) drop-shadow(0 7px 6px #000a)}
+  h2,.modal-head h3{text-shadow:0 1px 0 #8a6b18,0 2px 0 #5c470d,0 3px 0 #2e2306,0 7px 9px #000}
+  input,.gtabs{box-shadow:inset 0 4px 8px #000d,0 1px 0 #fff2}
+  .gtabs button,.x{box-shadow:0 4px 0 #000a}
+  .balance,.userchip,.score,.msg:not(:empty),.toast{text-shadow:0 2px 0 #000}
+  .balance,.userchip,.score{box-shadow:0 4px 0 #0b1d14,0 9px 14px #0008}
+  .lb-row{box-shadow:0 5px 0 #0b1d14,0 10px 14px #0008;margin-bottom:12px;transition:transform .2s}
+  .lb-row:hover{transform:perspective(600px) translateZ(18px)}
+  .history span{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#456,#050a08);box-shadow:0 3px 0 #000}
+  .paytable span{padding:4px 8px;border-radius:7px;background:#0b1d14;box-shadow:0 3px 0 #000}
+</style>
+<script>
+/* ===== v3: 3D ===== */
+addEventListener('DOMContentLoaded',()=>{
+if(typeof slotGo!=='function'){document.body.textContent='Šis ir tikai 3D papildinājums. Iekopē to savā kazino spēles failā tieši pirms </body>.';return}
+document.head.appendChild(document.getElementById('v3css'));
+document.body.insertAdjacentHTML('afterbegin','<div class="floor"></div>');
+addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const s=document.querySelector('header').style;
+  s.setProperty('--ry',(e.clientX/innerWidth-.5)*6+'deg');s.setProperty('--rx',(.5-e.clientY/innerHeight)*6+'deg')});
+
+/* reeļi kā 3D cilindri */
+const drums=[0,1,2].map(i=>{const r=$('reel'+i);r.textContent='';const d=document.createElement('div');d.className='drum';
+  for(let k=0;k<12;k++){const f=document.createElement('div');f.className='face';f.textContent=pickSymbol().s;f.style.transform=`rotateX(${k*30}deg) translateZ(93cqh)`;d.appendChild(f)}
+  r.appendChild(d);return {r,d,a:0}});
+function roll(o,sym,turns,ms){
+  o.a-=360*turns+30*(1+rand(11));
+  const front=((-o.a/30)%12+12)%12;
+  o.d.children[front].textContent=sym;
+  o.d.style.transition=`transform ${ms}ms cubic-bezier(.15,.6,.25,1.08)`;
+  o.d.style.transform=`translateZ(-93cqh) rotateX(${o.a}deg)`;
+}
+slotGo=async function(){
+  if(spinning)return false;
+  const bet=Math.floor(Number($('slotBet').value));
+  if(!bet||bet<1){say('slotMsg','Ievadi derīgu likmi.','lose');return false}
+  if(!debit(bet)){say('slotMsg','Nepietiek līdzekļu.','lose');return false}
+  spinning=true;$('slotSpin').disabled=true;say('slotMsg','Griežas...','info');
+  const res=[pickSymbol(),pickSymbol(),pickSymbol()];
+  drums.forEach((o,i)=>{o.r.classList.remove('hit');roll(o,res[i].s,3+i,1300+i*500)});
+  for(let i=0;i<3;i++){await sleep(i?500:1300);beep(320+i*120,.07,'square')}
+  const [a,b,c]=res;
+  const p=a.s===b.s||a.s===c.s?a:(b.s===c.s?b:null);
+  const three=a.s===b.s&&b.s===c.s;
+  if(p){const win=bet*(three?p.p3:p.p2);credit(win);
+    drums.forEach((o,i)=>{if(res[i].s===p.s)o.r.classList.add('hit')});
+    if(win>bet)say('slotMsg',`${three?'TRĪS VIENĀDI!':'Pāris '+p.s} +${win-bet} €`,'win');else say('slotMsg',`Pāris ${p.s}, likme atgriezta`,'info')}
+  else say('slotMsg',`Nekas, −${bet} €`,'lose');
+  spinning=false;$('slotSpin').disabled=false;return true};
+$('slotSpin').onclick=slotGo;
+
+/* rulete: izkritušais skaitlis apstājas pie bultiņas */
+let ra=0;
+new MutationObserver(()=>{const w=$('wheelNum');
+  if(/spinning/.test(w.className)){ra+=1440;ring.style.transform=`rotate(${ra}deg)`}
+  else{const n=Number(w.textContent),t=360-(n+.5)*360/37;ra+=((t-ra)%360+360)%360;ring.style.transform=`rotate(${ra}deg)`}
+}).observe($('wheelNum'),{attributes:true,attributeFilter:['class']});
+ring.classList.remove('go');ring.classList.add=()=>{};
+
+/* 3D monēta */
+$('coin').outerHTML='<div class="coin3" id="coin"><div class="coinb">'+[-6,-4,-2,0,2,4,6].map(z=>`<i style="--z:${z}px"></i>`).join('')+'<b>1</b><b>🛡️</b></div></div>';
+let ca=0;
+document.querySelectorAll('[data-side]').forEach(b=>b.onclick=async()=>{
+  if(coinBusy)return;
+  const bet=Math.floor(Number($('coinBet').value));
+  if(!bet||bet<1)return say('coinMsg','Ievadi derīgu likmi.','lose');
+  if(!debit(bet))return say('coinMsg','Nepietiek līdzekļu.','lose');
+  coinBusy=true;say('coinMsg','Met...','info');
+  const res=Math.random()<.5?'cipars':'ģerbonis',c=$('coin');
+  ca+=1800;ca+=((res==='cipars'?0:180)-ca%360+360)%360;
+  c.classList.remove('toss');void c.offsetWidth;c.classList.add('toss');
+  c.firstChild.style.transform=`rotateY(${ca}deg)`;
+  await sleep(1850);
+  if(res===b.dataset.side){credit(bet*2);say('coinMsg',`${res.toUpperCase()} +${bet} €`,'win')}else say('coinMsg',`${res.toUpperCase()} −${bet} €`,'lose');
+  coinBusy=false});
+
+/* 3D kauliņi */
+const PIPS=[[5],[1,9],[1,5,9],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]];
+const SIDE={1:'',6:'rotateY(180deg)',2:'rotateY(90deg)',5:'rotateY(-90deg)',3:'rotateX(90deg)',4:'rotateX(-90deg)'};
+const SHOW={1:[0,0],6:[0,180],2:[0,-90],5:[0,90],3:[-90,0],4:[90,0]};
+const cubes=[0,1].map(i=>{const s=$('die'+i);s.className='stage';
+  s.innerHTML='<div class="tilt"><div class="cube">'+[1,2,3,4,5,6].map(v=>`<div style="transform:${SIDE[v]} translateZ(40px)">${PIPS[v-1].map(p=>`<span style="grid-area:${Math.ceil(p/3)}/${(p-1)%3+1}"></span>`).join('')}</div>`).join('')+'</div></div>';
+  return {el:s.querySelector('.cube'),n:0}});
+document.querySelectorAll('[data-dice]').forEach(b=>b.onclick=async()=>{
+  if(diceBusy)return;
+  const bet=Math.floor(Number($('diceBet').value));
+  if(!bet||bet<1)return say('diceMsg','Ievadi derīgu likmi.','lose');
+  if(!debit(bet))return say('diceMsg','Nepietiek līdzekļu.','lose');
+  diceBusy=true;say('diceMsg','Met...','info');
+  const v=[rand(6)+1,rand(6)+1];
+  cubes.forEach((c,i)=>{c.n+=2;const [x,y]=SHOW[v[i]];c.el.style.transform=`rotateX(${c.n*360+x}deg) rotateY(${c.n*360+y}deg)`});
+  await sleep(1850);
+  const sum=v[0]+v[1],pick=b.dataset.dice;
+  const win=pick==='low'&&sum<7||pick==='high'&&sum>7?bet*2:pick==='seven'&&sum===7?bet*5:0;
+  if(win){credit(win);say('diceMsg',`${v[0]} + ${v[1]} = ${sum}, +${win-bet} €`,'win')}else say('diceMsg',`${v[0]} + ${v[1]} = ${sum}, −${bet} €`,'lose');
+  diceBusy=false});
+});
+</script>
+
+<script>
+/* ===== v4 ===== */
+const ORDER=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
+let wAng=0;
+function drawWheel(ball){
+  const c=$('wh').getContext('2d'),s=Math.PI*2/37;
+  const disc=(x,y,r,f)=>{c.fillStyle=f;c.beginPath();c.arc(x,y,r,0,7);c.fill()};
+  c.save();c.clearRect(0,0,320,320);c.translate(160,160);disc(0,0,159,'#5c3a14');
+  ORDER.forEach((n,i)=>{const a=wAng+i*s;
+    c.beginPath();c.moveTo(0,0);c.arc(0,0,136,a,a+s);c.fillStyle=n?(RED.has(n)?'#b8323f':'#111'):'#0f5c34';c.fill();c.strokeStyle='#e0bb4f';c.stroke();
+    c.save();c.rotate(a+s/2);c.translate(123,0);c.rotate(Math.PI/2);c.fillStyle='#fff';c.font='bold 11px system-ui';c.textAlign='center';c.fillText(n,0,4);c.restore()});
+  disc(0,0,90,'#14301f');
+  for(let i=0;i<4;i++){const a=wAng+i*Math.PI/2;disc(Math.cos(a)*48,Math.sin(a)*48,9,'#e0bb4f')}
+  disc(0,0,24,'#e0bb4f');
+  if(ball)disc(Math.cos(ball[0])*ball[1],Math.sin(ball[0])*ball[1],7,'#fff');
+  c.restore();
+}
+function spinWheel(num){return new Promise(done=>{
+  const p=(ORDER.indexOf(num)+.5)*Math.PI*2/37,w0=wAng,t0=performance.now();
+  (function f(t){const k=Math.max(0,Math.min(1,(t-t0)/4500)),e=1-(1-k)**3,d=Math.max(0,(k-.55)/.45);
+    wAng=w0+e*14;
+    drawWheel([wAng+p-(1-e)*40,148-d*46+Math.abs(Math.sin(d*12))*(1-d)*12]);
+    k<1?requestAnimationFrame(f):done()})(t0)})}
+
+addEventListener('DOMContentLoaded',()=>{
+  document.querySelector('.wheel-out').insertAdjacentHTML('afterbegin','<canvas id="wh" width="320" height="320"></canvas>');
+  drawWheel();
+
+  /* svira */
+  const reels=document.querySelector('.reels'),cab=document.createElement('div'),lv1=document.createElement('button');
+  cab.className='cab';reels.before(cab);lv1.className='lever';lv1.title='Griezt';cab.append(reels,lv1);
+  lv1.onclick=()=>{lv1.classList.add('pull');setTimeout(()=>lv1.classList.remove('pull'),350);slotGo()};
+
+  /* skaņa */
+  let muted=false;const b0=beep;beep=(...a)=>{if(!muted)b0(...a)};
+  const mb=document.createElement('button');mb.className='btn sm';mb.textContent='🔊';
+  mb.onclick=()=>{muted=!muted;mb.textContent=muted?'🔇':'🔊'};$('logout').before(mb);
+
+  /* monētu lietus, lieli laimesti, līmeņi */
+  confetti=n=>{for(let i=0;i<n/2;i++){const c=document.createElement('i');c.className='rain';c.style.left=Math.random()*100+'vw';c.style.animationDelay=Math.random()*.8+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),3400)}};
+  document.querySelector('header').insertAdjacentHTML('afterend','<div class="lvl"><b id="lvT"></b><span><i id="lvB"></i></span></div>');
+  const xp=()=>me?+localStorage.getItem('vc_xp_'+me.key)||0:0;
+  const bar=()=>{const x=xp();$('lvT').textContent='Līmenis '+(1+Math.floor(x/100));$('lvB').style.width=x%100+'%'};
+  bar();setInterval(bar,1000);
+  const s4=say;say=(el,t,cl)=>{s4(el,t,cl);
+    if(!me||(cl!=='win'&&cl!=='lose')||!String(t).includes('€'))return;
+    const m=String(t).match(/\+(\d+)/);
+    if(cl==='win'&&m&&+m[1]>=200){const d=document.createElement('div');d.className='big';d.textContent='LIELS LAIMESTS +'+m[1]+' €';document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+    const a=xp(),b=a+(cl==='win'?20:10),L=1+Math.floor(b/100);localStorage.setItem('vc_xp_'+me.key,b);
+    if(L>1+Math.floor(a/100)){credit(L*50);toast(`Līmenis ${L}! Bonuss +${L*50} €`)}
+    bar()};
+
+  /* jauna spēle: raķete */
+  const tab=document.createElement('button');tab.className='tab';tab.dataset.p='crash';tab.textContent='🚀 Raķete';
+  document.querySelector('[data-p=lb]').before(tab);
+  $('p-lb').insertAdjacentHTML('beforebegin','<section class="panel" id="p-crash"><h2>Raķete</h2><canvas id="cr" width="600" height="300"></canvas><div class="betbar"><label>LIKME</label><input type="number" id="crBet" value="20" min="1"><button class="btn gold" id="crGo">STARTS</button></div><div class="msg info" id="crMsg">Izņem naudu, pirms raķete uzsprāgst.</div></section>');
+  tab.onclick=()=>{document.querySelectorAll('.tab,.panel').forEach(x=>x.classList.remove('active'));tab.classList.add('active');$('p-crash').classList.add('active')};
+  const cx=$('cr').getContext('2d'),go=$('crGo');let run=null;
+  const line=(a,b,c,d)=>{cx.beginPath();cx.moveTo(a,b);cx.lineTo(c,d);cx.stroke()};
+  function paint(m,dead){
+    cx.clearRect(0,0,600,300);cx.strokeStyle='#e0bb4f44';cx.lineWidth=1;
+    for(let i=-8;i<=8;i++)line(300,120,300+i*110,300);
+    const o=performance.now()/600%1;
+    for(let i=0;i<8;i++){const y=120+180*((i+o)/8)**2;line(0,y,600,y)}
+    const k=Math.min(1,Math.log10(m)),x=40+k*500,y=270-k*200;
+    cx.strokeStyle=dead?'#ff7d6b':'#5fe89b';cx.lineWidth=6;cx.beginPath();cx.moveTo(40,270);cx.quadraticCurveTo(x*.7,270,x,y);cx.stroke();
+    cx.textAlign='center';cx.fillStyle='#fff';cx.font='44px serif';cx.fillText(dead?'💥':'🚀',x,y);
+    cx.fillStyle=dead?'#ff7d6b':'#fbeaa0';cx.font='900 46px system-ui';cx.fillText(m.toFixed(2)+'×',300,60);
+  }
+  paint(1);
+  go.onclick=()=>{
+    if(run){if(run.out)return;run.out=true;go.disabled=true;const w=Math.floor(run.bet*run.m);credit(w);say('crMsg',`Izņemts pie ${run.m.toFixed(2)}×, +${w-run.bet} €`,'win');return}
+    const bet=Math.floor(Number($('crBet').value));
+    if(!bet||bet<1)return say('crMsg','Ievadi derīgu likmi.','lose');
+    if(!debit(bet))return say('crMsg','Nepietiek līdzekļu.','lose');
+    run={bet,m:1,out:false,t:performance.now(),end:cheatAlwaysWin?30:Math.max(1,.97/(1-Math.random()))};
+    go.textContent='IZŅEMT';say('crMsg','Lido...','info');
+    requestAnimationFrame(function tick(t){
+      run.m=Math.min(run.end,Math.exp(Math.max(0,t-run.t)/6000));
+      const dead=run.m>=run.end;paint(run.m,dead);
+      if(!dead)return requestAnimationFrame(tick);
+      if(!run.out)say('crMsg',`Sprādziens pie ${run.m.toFixed(2)}×, −${run.bet} €`,'lose');
+      run=null;go.textContent='STARTS';go.disabled=false});
+  };
+});
+</script>
+<script>
+/* ===== v5: uzdevumi, sasniegumi, tēmas ===== */
+addEventListener('DOMContentLoaded',()=>{
+  const Q=[['r','Nospēlē 15 raundus',15,150],['w','Uzvari 5 reizes',5,200],['g','Izmēģini 4 dažādas spēles',4,250]];
+  const A=[['first','🍀','Pirmā uzvara'],['big','💰','Laimests 500 € vai vairāk'],['r50','🎖️','50 raundi'],['r250','👑','250 raundi'],['all','🧭','6 dažādas spēles'],['rk','🚀','Raķete izņemta pie 3×']];
+  const TH=[['Smaragds',1,'#040b08','30,132,73'],['Okeāns',3,'#040810','40,100,190'],['Ametists',5,'#0b0510','130,60,170'],['Rubīns',8,'#100405','170,40,55']];
+  const load=()=>{let d={};try{d=JSON.parse(localStorage.getItem('vc_q_'+me.key))||{}}catch(e){}
+    const day=new Date().toLocaleDateString('lv-LV');
+    if(d.day!==day)Object.assign(d,{day,r:0,w:0,g:{},done:{}});
+    d.ach=d.ach||{};d.seen=d.seen||{};d.total=d.total||0;return d};
+  const save=d=>localStorage.setItem('vc_q_'+me.key,JSON.stringify(d));
+  const val=(d,k)=>k==='g'?Object.keys(d.g).length:d[k];
+
+  const tab=document.createElement('button');tab.className='tab';tab.dataset.p='q';tab.textContent='🎯 Uzdevumi';
+  document.querySelector('[data-p=lb]').before(tab);
+  $('p-lb').insertAdjacentHTML('beforebegin','<section class="panel" id="p-q"><h2>Uzdevumi un balvas</h2><div id="qBox"></div></section>');
+  document.querySelector('.lvl').insertAdjacentHTML('afterend','<div id="next"></div>');
+  const open=()=>{document.querySelectorAll('.tab,.panel').forEach(x=>x.classList.remove('active'));tab.classList.add('active');$('p-q').classList.add('active');show()};
+  tab.onclick=$('next').onclick=open;
+
+  function theme(i){const t=TH[i]||TH[0],s=document.documentElement.style;
+    s.setProperty('--bg',t[2]);s.setProperty('--tc',t[3]);s.setProperty('--panel',`rgba(${t[3]},.28)`)}
+  function show(){
+    if(!me)return;
+    const d=load(),L=1+Math.floor((+localStorage.getItem('vc_xp_'+me.key)||0)/100),used=d.gift===d.day;
+    const q=Q.find(([k])=>!d.done[k]);
+    $('next').textContent=q?`🎯 ${q[1]}: ${val(d,q[0])}/${q[2]}, balva ${q[3]} €`:'🎯 Šodienas uzdevumi izpildīti!';
+    $('qBox').innerHTML=`<div class="gift ${used?'used':''}">🎁</div><button class="btn gold" id="gift" ${used?'disabled':''}>${used?'Rīt būs jauna dāvana':'Atvērt dienas dāvanu'}</button><h3>Šodienas uzdevumi</h3>`
+      +Q.map(([k,t,n,p])=>`<div class="lb-row"><div class="lb-name">${t}<progress max="${n}" value="${val(d,k)}"></progress></div><div class="lb-bal">${d.done[k]?'✓':'+'+p+' €'}</div></div>`).join('')
+      +'<h3>Sasniegumi</h3><div class="badges">'+A.map(([k,i,t])=>`<div class="badge ${d.ach[k]?'on':''}"><b>${i}</b>${t}</div>`).join('')
+      +'</div><h3>Galda tēmas</h3><div class="row">'+TH.map(([n,l],i)=>`<button class="btn sm" data-th="${i}" ${L<l?'disabled':''}>${n}${L<l?' 🔒 '+l+'. līmenis':''}</button>`).join('')+'</div>';
+  }
+  $('qBox').onclick=e=>{
+    if(!me)return;
+    const d=load(),th=e.target.dataset.th;
+    if(th!==undefined){d.th=+th;save(d);theme(d.th)}
+    if(e.target.id==='gift'&&d.gift!==d.day){d.gift=d.day;save(d);const p=100+rand(401);credit(p);confetti(80);toast(`🎁 Dāvanā ${p} €!`);show()}
+  };
+  const s5=say;say=(el,t,c)=>{s5(el,t,c);
+    if(!me||(c!=='win'&&c!=='lose')||!String(t).includes('€'))return;
+    const d=load(),m=+(String(t).match(/\+(\d+)/)||[0,0])[1],news=[];
+    d.r++;d.total++;if(c==='win')d.w++;d.g[el]=1;d.seen[el]=1;
+    const got={first:c==='win',big:m>=500,r50:d.total>=50,r250:d.total>=250,all:Object.keys(d.seen).length>=6,
+      rk:el==='crMsg'&&c==='win'&&parseFloat(String(t).replace(/.*pie /,''))>=3};
+    A.forEach(([k,i,n])=>{if(got[k]&&!d.ach[k]){d.ach[k]=1;news.push(i+' '+n)}});
+    Q.forEach(([k,n,max,p])=>{if(!d.done[k]&&val(d,k)>=max){d.done[k]=1;credit(p);news.push(`🎯 ${n}: +${p} €`)}});
+    save(d);if(news.length)toast(news.join(' | '));show()};
+  let who;setInterval(()=>{if(me&&me.key!==who){who=me.key;theme(load().th||0);show()}},500);
+});
+</script>
+<script>
+/* ===== v6: dizains pa līmeņiem ===== */
+addEventListener('DOMContentLoaded',()=>{
+  const T=[['Klasika',1,'#e0bb4f','#fbeaa0'],['Neons',3,'#35f09a','#c4ffe0'],['Spīdums',5,'#4fb4ff','#d2ebff'],['Ugunis',8,'#ff8a3d','#ffd9b8'],['Dimants',12,'#4fe3ff','#d5faff'],['Leģenda',16,'#ff5ec4','#ffd6f0']];
+  for(let k=0;k<14;k++){const f=document.createElement('i');f.className='fly';f.style.left=k*7+2+'%';f.style.animationDelay=-Math.random()*11+'s';document.body.appendChild(f)}
+  let cur=0,who,hold=0,last=0;
+  function apply(i){
+    const [n,,a,b]=T[i],s=document.documentElement.style;
+    for(let k=1;k<6;k++)document.body.classList.toggle('t'+k,k<=i);
+    s.setProperty('--gold',a);s.setProperty('--gold-2',b);s.setProperty('--line',a+'55');
+    $('lvT').dataset.tier=n;
+    document.querySelectorAll('.fly').forEach((f,k)=>f.textContent=i>4?(k%2?'⭐':'👑'):i>3?'💎':'🪙')}
+  addEventListener('pointermove',e=>{
+    if(!document.body.classList.contains('t4')||Date.now()-last<45)return;last=Date.now();
+    const p=document.createElement('i');p.className='spark';p.textContent='✦';p.style.left=e.clientX+'px';p.style.top=e.clientY+'px';document.body.appendChild(p);setTimeout(()=>p.remove(),700)});
+  $('p-q').insertAdjacentHTML('beforeend','<h3>Dizaina līmeņi</h3><p class="hint" style="margin-bottom:10px">Nospied, lai apskatītu uz 6 sekundēm.</p><div class="row" id="tiers">'+T.map(([n,l],i)=>`<button class="btn sm" data-t="${i}">${n} (${l}. līmenis)</button>`).join('')+'</div>');
+  $('tiers').onclick=e=>{const i=e.target.dataset.t;if(i===undefined)return;hold=Date.now()+6000;apply(+i);setTimeout(()=>{if(Date.now()>=hold)apply(cur)},6050)};
+  setInterval(()=>{
+    if(!me||Date.now()<hold)return;
+    const L=1+Math.floor((+localStorage.getItem('vc_xp_'+me.key)||0)/100),i=T.filter(t=>L>=t[1]).length-1;
+    if(who===me.key&&i===cur)return;
+    if(who===me.key&&i>cur){const d=document.createElement('div');d.className='big';d.textContent='JAUNS DIZAINS: '+T[i][0];document.body.appendChild(d);setTimeout(()=>d.remove(),2600);confetti(150);winSnd()}
+    who=me.key;cur=i;apply(i)},500);
+});
+</script>
+<script>
+/* ===== v7: džekpots, risks, sērijas, spriedze ===== */
+addEventListener('DOMContentLoaded',()=>{
+  let stake=0,streak=0,beat,amt=0,times=0,tm,who;
+  document.querySelector('nav').insertAdjacentHTML('beforebegin','<div class="jp"><small>DŽEKPOTS</small><b id="jpV">1000 €</b><em id="stk"></em><span>Iespēja katrā raundā: 2% pie 1000 € likmes, mazākai likmei proporcionāli mazāka</span></div>');
+  const pot=()=>+localStorage.getItem('vc_jp_'+me.key)||1000;
+  const paint=()=>$('jpV').textContent=pot().toLocaleString('lv-LV')+' €';
+  setInterval(()=>{if(me&&me.key!==who){who=me.key;paint()}},500);
+  const d0=debit;debit=n=>{const ok=d0(n);if(ok)stake+=n;return ok};
+
+  /* sirdspuksti, kamēr gaida rezultātu */
+  const stop=()=>clearTimeout(beat);
+  const start=()=>{stop();let g=700;(function f(){beep(70,.12,'sine',.25);setTimeout(()=>beep(55,.14,'sine',.2),130);g=Math.max(260,g-45);beat=setTimeout(f,g)})()};
+  const sw=spinWheel;spinWheel=async n=>{start();await sw(n);stop()};
+
+  /* dubulto vai zaudē */
+  const rb=document.createElement('button');rb.className='btn gold risk';document.body.appendChild(rb);
+  const hide=()=>{rb.style.display='none';clearTimeout(tm)};
+  const offer=()=>{rb.textContent=`🃏 Dubulto vai zaudē ${amt} €`;(document.querySelector('.panel.active .msg')||document.querySelector('nav')).after(rb);rb.style.display='block';clearTimeout(tm);tm=setTimeout(hide,7000)};
+  rb.onclick=async()=>{
+    if(balance<amt)return hide();
+    clearTimeout(tm);rb.disabled=true;rb.classList.add('spin');start();await sleep(1300);stop();rb.classList.remove('spin');rb.disabled=false;
+    if(Math.random()<.5){credit(amt);winSnd();toast(`✅ Dubultots! +${amt} €`);amt*=2;++times<5?offer():hide()}
+    else{d0(amt);beep(110,.5,'sawtooth',.08);toast(`❌ Zaudēts ${amt} €`,true);hide()}};
+
+  function boom(){
+    document.querySelector('.wrap').animate([{transform:'translateX(-10px)'},{transform:'translateX(10px)'},{transform:'none'}],{duration:110,iterations:5});
+    const f=document.createElement('div');f.style.cssText='position:fixed;inset:0;z-index:94;pointer-events:none;background:var(--gold-2)';document.body.appendChild(f);
+    f.animate([{opacity:.6},{opacity:0}],450).onfinish=()=>f.remove()}
+
+  const s7=say;say=(el,t,c)=>{t=String(t);s7(el,t,c);
+    if(t.endsWith('...'))return start();
+    stop();
+    if(t.includes('atgriezta'))stake=0;
+    if(!me||(c!=='win'&&c!=='lose')||!t.includes('€'))return;
+    const m=+(t.match(/\+(\d+)/)||[0,0])[1],bet=stake;stake=0;
+    if(c==='win'){
+      streak++;let x=0;
+      if(streak>1&&m){x=Math.ceil(m*Math.min(streak-1,5)/10);credit(x)}
+      $('stk').textContent=streak>1?`🔥 Uzvaru sērija ×${streak}, bonuss +${x} €`:'';
+      if(m&&!rb.disabled){amt=m;times=0;offer()}
+      if(m>=200)boom();
+    }else{streak=0;$('stk').textContent='';if(!rb.disabled)hide()}
+    let p=pot()+Math.ceil(bet/10);
+    if(Math.random()<Math.min(bet,1000)/50000){
+      credit(p);boom();confetti(300);winSnd();
+      const d=document.createElement('div');d.className='big';d.textContent=`DŽEKPOTS +${p} €`;document.body.appendChild(d);setTimeout(()=>d.remove(),2600);p=1000}
+    localStorage.setItem('vc_jp_'+me.key,p);paint()};
+});
+</script>
+<script>
+/* ===== v8: admin (nauda un līmeņi), iesācēja bonuss ===== */
+addEventListener('DOMContentLoaded',()=>{
+  const f0=fdb;
+  fdb=async(p,m,b)=>{const r=await f0(p,m,b);
+    const x=m==='PUT'&&$('adminModal').classList.contains('open')&&p.match(/^\/users\/([^/]+)\/(balance|xp)\.json$/);
+    if(x)await f0(`/users/${x[1]}/adm.json`,'PUT',Date.now());return r};
+  let who,seen,sent;
+  const xk=()=>'vc_xp_'+me.key;
+  function apply(u){seen=u.adm;balance=Number(u.balance)||0;renderBalance();if(u.xp!=null){localStorage.setItem(xk(),u.xp);sent=u.xp}}
+  syncUser=()=>{if(!me)return;clearTimeout(syncTimer);syncTimer=setTimeout(async()=>{try{
+    const u=await f0(`/users/${me.key}.json`);if(!u)return;
+    if(who===me.key&&u.adm!==seen){apply(u);return}
+    await f0(`/users/${me.key}/balance.json`,'PUT',Math.round(balance));await f0(`/users/${me.key}/updatedAt.json`,'PUT',Date.now())}catch(e){}},700)};
+  setInterval(async()=>{if(!me)return;try{
+    const u=await f0(`/users/${me.key}.json`);if(!u)return;
+    if(who!==me.key){who=me.key;seen=u.adm;sent=u.xp;if(u.xp!=null)localStorage.setItem(xk(),u.xp)}
+    else if(u.adm!==seen){apply(u);toast('Admins atjaunoja tavu kontu')}
+    const x=Number(localStorage.getItem(xk()))||0;
+    if(x!==sent){sent=x;await f0(`/users/${me.key}/xp.json`,'PUT',x)}}catch(e){}},3000);
+
+  const toXp=l=>(Math.max(1,Math.floor(Number(l))||1)-1)*100;
+  async function setLevel(k,l){const x=toXp(l);await fdb(`/users/${k}/xp.json`,'PUT',x);if(me&&me.key===k){localStorage.setItem(xk(),x);sent=x}}
+  $('adminSearch').insertAdjacentHTML('beforebegin','<div class="row" style="margin-bottom:12px"><input id="allLvl" type="number" min="1" value="5" style="flex:1"><button class="btn sm gold" id="allLvlGo">Līmenis visiem</button></div>');
+  $('allLvlGo').onclick=async()=>{const l=$('allLvl').value;if(!confirm('Iestatīt visiem līmeni '+l+'?'))return;
+    try{for(const k of Object.keys(await fdb('/users.json')||{}))await setLevel(k,l);toast('Līmeņi nomainīti');adminLoad()}catch(e){toast('Neizdevās',true)}};
+  new MutationObserver(()=>$('adminList').querySelectorAll('.lb-row:not([data-l])').forEach(async row=>{
+    row.dataset.l=1;row.style.flexWrap='wrap';
+    const k=keyOf(row.querySelector('.lb-name').textContent),i=document.createElement('input'),b=document.createElement('button');
+    i.type='number';i.min=1;i.title='Līmenis';b.className='btn sm';b.textContent='SET LĪM.';row.append(i,b);
+    b.onclick=async()=>{try{await setLevel(k,i.value);toast('Līmenis nomainīts')}catch(e){toast('Neizdevās',true)}};
+    try{i.value=1+Math.floor((await f0(`/users/${k}/xp.json`)||0)/100)}catch(e){}
+  })).observe($('adminList'),{childList:true});
+
+  /* atklāts iesācēja bonuss */
+  const s8=say;say=(el,t,c)=>{t=String(t);s8(el,t,c);
+    if(!me||c!=='win'||!t.includes('€'))return;
+    const k='vc_new_'+me.key,n=Number(localStorage.getItem(k))||0;if(n>=10)return;
+    localStorage.setItem(k,n+1);
+    const m=+(t.match(/\+(\d+)/)||[0,0])[1],x=c==='win'?Math.ceil(m/2):0;
+    if(x)credit(x);
+    $(el).textContent+=` | Iesācēja bonuss${x?' +'+x+' €':''} (vēl ${9-n} raundi)`};
+});
+</script>
+<script>
+/* ===== v9: ērtums un kārtība ===== */
+addEventListener('DOMContentLoaded',()=>{
+  const q=[];let busy=false;
+  const next=()=>{const i=q.shift(),t=$('toast');if(!i){busy=false;t.className='toast';return}
+    busy=true;t.textContent=i[0];t.className='toast show'+(i[1]?' bad':'');setTimeout(next,1900)};
+  toast=(text,bad)=>{q.push([text,bad]);if(q.length>4)q.shift();if(!busy)next()};
+
+  const HOW={slots:'Divi vai trīs vienādi simboli maksā pēc tabulas. Atstarpes taustiņš griež.',bj:'Tiec tuvāk 21 nekā dīleris. Blekdžeks maksā 3:2.',roulette:'Izvēlies žetonu, liec uz lauka un griez. Viens skaitlis maksā 35:1.',coin:'Uzmini pusi. Uzvara dubulto likmi.',dice:'Uzmini divu kauliņu summu: zem 7, tieši 7 vai virs 7.',crash:'Izņem laimestu, pirms raķete uzsprāgst.'};
+  for(const k in HOW)document.querySelector(`#p-${k} h2`).insertAdjacentHTML('afterend',`<p class="how">${HOW[k]}</p>`);
+
+  ['bjBet','coinBet','diceBet','crBet'].forEach(id=>{const inp=$(id);let after=inp;
+    [['½',v=>v/2],['2×',v=>v*2],['MAX',()=>balance]].forEach(([l,f])=>{const b=document.createElement('button');b.className='btn sm';b.textContent=l;
+      b.onclick=()=>inp.value=Math.max(1,Math.floor(f(Number(inp.value)||0)));after.after(b);after=b})});
+
+  const fx=document.createElement('button');fx.className='btn sm';
+  const setFx=calm=>{document.body.classList.toggle('calm',calm);fx.textContent=calm?'✨ Izslēgti':'✨ Efekti';localStorage.setItem('vc_calm',calm?'1':'')};
+  fx.onclick=()=>setFx(!document.body.classList.contains('calm'));$('logout').before(fx);setFx(!!localStorage.getItem('vc_calm'));
+
+  $('lbList').insertAdjacentHTML('beforebegin','<div class="stats" id="stats"></div>');
+  const get=()=>{try{return JSON.parse(localStorage.getItem('vc_st_'+me.key))||{n:0,w:0,max:0,net:0}}catch(e){return{n:0,w:0,max:0,net:0}}};
+  const show=()=>{if(!me)return;const s=get();
+    $('stats').innerHTML=[['Raundi',s.n],['Uzvaru daļa',(s.n?Math.round(s.w/s.n*100):0)+'%'],['Lielākais laimests',s.max+' €'],['Kopējā bilance spēlēs',s.net+' €']].map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('')};
+  const s9=say;say=(el,t,c)=>{t=String(t);s9(el,t,c);
+    if(!me||(c!=='win'&&c!=='lose')||!t.includes('€'))return;
+    const s=get(),up=+(t.match(/\+(\d+)/)||[0,0])[1],down=+(t.match(/−(\d+)/)||[0,0])[1];
+    s.n++;if(c==='win')s.w++;s.max=Math.max(s.max,up);s.net+=c==='win'?up:-down;
+    localStorage.setItem('vc_st_'+me.key,JSON.stringify(s));show()};
+  document.querySelector('[data-p=lb]').addEventListener('click',show);
+});
+</script>
+<script>
+/* ===== v10: Plinko, Mīnas, laimestu lente ===== */
+addEventListener('DOMContentLoaded',()=>{
+  function game(id,label,title,how,body){
+    const tab=document.createElement('button');tab.className='tab';tab.dataset.p=id;tab.textContent=label;
+    document.querySelector('[data-p=q]').before(tab);
+    $('p-q').insertAdjacentHTML('beforebegin',`<section class="panel" id="p-${id}"><h2>${title}</h2><p class="how">${how}</p>${body}</section>`);
+    tab.onclick=()=>{document.querySelectorAll('.tab,.panel').forEach(x=>x.classList.remove('active'));tab.classList.add('active');$('p-'+id).classList.add('active')}}
+  const betOf=(inp,msg)=>{const b=Math.floor(Number($(inp).value));if(!b||b<1){say(msg,'Ievadi derīgu likmi.','lose');return 0}if(!debit(b)){say(msg,'Nepietiek līdzekļu.','lose');return 0}return b};
+  const result=(msg,bet,win,txt)=>{if(win)credit(win);const d=win-bet;say(msg,`${txt}, ${d>0?'+'+d+' €':d<0?'−'+(-d)+' €':'likme atgriezta (0 €)'}`,d>0?'win':d<0?'lose':'info')};
+
+  game('pl','🔵 Plinko','Plinko','Bumbiņa krīt caur tapām. Laimests atkarīgs no tā, kur tā nokrīt.','<canvas id="plc" width="600" height="400"></canvas><div class="betbar"><label>LIKME</label><input type="number" id="plBet" value="20" min="1"><button class="btn gold" id="plGo">MEST</button></div><div class="msg" id="plMsg"></div>');
+  const M=[12,5,2,1.4,.7,.3,.7,1.4,2,5,12],cx=$('plc').getContext('2d');
+  const dot=(x,y,r,f)=>{cx.fillStyle=f;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill()};
+  function draw(ball,hit){cx.clearRect(0,0,600,400);
+    for(let r=0;r<10;r++)for(let j=0;j<=r;j++){const x=300+(2*j-r)*25,y=42+32*r;dot(x,y+3,5,'#000');dot(x,y,5,'#fbeaa0')}
+    M.forEach((m,i)=>{const x=300+(i-5)*50;cx.fillStyle=i===hit?'#fff':m>1?'#e0bb4f':'#2c5540';cx.fillRect(x-23,366,46,30);cx.fillStyle=i===hit||m>1?'#14210f':'#fff';cx.font='900 14px system-ui';cx.textAlign='center';cx.fillText(m+'×',x,386)});
+    if(ball)dot(ball[0],ball[1],11,'#ff5a4d')}
+  draw();
+  $('plGo').onclick=()=>{const bet=betOf('plBet','plMsg');if(!bet)return;$('plGo').disabled=true;
+    const path=[0];for(let r=0;r<10;r++)path.push(path[r]+(Math.random()<.5?-1:1));
+    const t0=performance.now();let last=-1;
+    requestAnimationFrame(function f(t){const p=Math.max(0,Math.min(10,(t-t0)/220)),r=Math.min(9,Math.floor(p)),k=p-r;
+      if(r!==last){last=r;beep(500+r*50,.04,'square',.02)}
+      draw([300+(path[r]+(path[r+1]-path[r])*k)*25,28+32*(r+k)-Math.sin(k*Math.PI)*14]);
+      if(p<10)return requestAnimationFrame(f);
+      const i=path[10]/2+5;draw(null,i);$('plGo').disabled=false;result('plMsg',bet,Math.floor(bet*M[i]),M[i]+'×')})};
+
+  game('mn','💣 Mīnas','Mīnas','Atver lauciņus un izņem laimestu, pirms uzkāp uz mīnas.','<div class="mines" id="mnG"></div><div class="betbar"><label>LIKME</label><input type="number" id="mnBet" value="20" min="1"><label>MĪNAS</label><input type="number" id="mnN" value="3" min="1" max="24"><button class="btn gold" id="mnGo">SĀKT</button></div><div class="msg" id="mnMsg"></div>');
+  let g=null;const grid=$('mnG');
+  for(let i=0;i<25;i++){const b=document.createElement('button');b.className='tile';b.innerHTML='<span></span><span></span>';b.onclick=()=>pick(i,b);grid.appendChild(b)}
+  const flip=(i,bad)=>{const b=grid.children[i];b.lastChild.textContent=bad?'💣':'💎';b.classList.add('open');b.classList.toggle('bad',bad)};
+  function end(){g.mines.forEach(i=>flip(i,true));g=null;$('mnGo').textContent='SĀKT'}
+  function cash(){const{bet,x}=g;end();result('mnMsg',bet,Math.floor(bet*x*.97),(x*.97).toFixed(2)+'×')}
+  function pick(i,b){if(!g||b.classList.contains('open'))return;
+    if(g.mines.has(i)){const bet=g.bet;end();return result('mnMsg',bet,0,'Mīna!')}
+    flip(i,false);g.x*=(25-g.k)/(25-g.n-g.k);g.k++;beep(500+g.k*60,.08,'triangle');
+    $('mnGo').textContent=`IZŅEMT ${Math.floor(g.bet*g.x*.97)} €`;
+    if(g.k===25-g.n)cash()}
+  $('mnGo').onclick=()=>{if(g){if(g.k)cash();return}
+    const n=Math.min(24,Math.max(1,Math.floor(Number($('mnN').value))||3));$('mnN').value=n;
+    const bet=betOf('mnBet','mnMsg');if(!bet)return;
+    const mines=new Set();if(!cheatAlwaysWin)while(mines.size<n)mines.add(rand(25));
+    [...grid.children].forEach(b=>b.classList.remove('open','bad'));
+    g={bet,n,mines,k:0,x:1};$('mnGo').textContent='IZVĒLIES LAUCIŅU';say('mnMsg','Izvēlies lauciņu','info')};
+
+  const NAMES={slotMsg:'Automāts',bjMsg:'Blekdžeks',roulMsg:'Rulete',coinMsg:'Monēta',diceMsg:'Kauliņi',crMsg:'Raķete',plMsg:'Plinko',mnMsg:'Mīnas'};
+  document.querySelector('.lvl').insertAdjacentHTML('beforebegin','<div id="feed"></div>');
+  let items=[],fi=0;
+  const load=async()=>{try{items=Object.values(await fdb('/feed.json?orderBy="$key"&limitToLast=8')||{}).reverse()}catch(e){}};
+  load();setInterval(load,15000);
+  setInterval(()=>{const f=items[fi++%(items.length||1)];$('feed').textContent=f?`🏆 ${f.n} laimēja ${f.w} € (${f.g})`:''},3500);
+  const s10=say;say=(el,t,c)=>{t=String(t);s10(el,t,c);const w=+(t.match(/\+(\d+)/)||[0,0])[1];
+    if(me&&c==='win'&&w>=100)fdb('/feed.json','POST',{n:me.name,w,g:NAMES[el]||''}).then(load).catch(()=>{})};
+});
+</script>
+<script>
+/* ===== v11: vestibils ===== */
+addEventListener('DOMContentLoaded',()=>{
+  const G=[['slots','🎰','Automāts','līdz 250×','#8a1c4a'],['bj','♠️','Blekdžeks','maksā 3:2','#12613c'],['roulette','🎡','Rulete','maksā līdz 35:1','#8c1b28'],['crash','🚀','Raķete','cik augstu uzdrīksties?','#5b2a8c'],['pl','🔵','Plinko','līdz 12×','#0f6b73'],['mn','💣','Mīnas','atrodi dimantus','#7a3b12'],['coin','🪙','Monēta','dubulto likmi','#8a6b18'],['dice','🎲','Kauliņi','maksā līdz 4:1','#1d4f8c']];
+  document.querySelector('nav').insertAdjacentHTML('afterend','<div class="dock"><button class="btn" data-g="home">🏛️ Spēles</button><button class="btn" data-g="q">🎯 Uzdevumi</button><button class="btn" data-g="lb">🏆 Līderi</button></div>'
+    +'<section class="panel" id="p-home"><h1 id="hi">Laipni lūgts</h1><div class="halls">'+G.map(([g,i,n,s,a])=>`<button class="gm" data-g="${g}" style="--a:${a}"><b>${i}</b><span>${n}</span><small>${s}</small></button>`).join('')+'</div></section>');
+  const sync=()=>document.body.classList.toggle('home',$('p-home').classList.contains('active'));
+  const go=g=>{
+    if(g==='home'){document.querySelectorAll('.tab,.panel').forEach(x=>x.classList.remove('active'));$('p-home').classList.add('active')}
+    else document.querySelector(`.tab[data-p=${g}]`).click();
+    sync();scrollTo({top:0,behavior:'smooth'})};
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-g]');b?go(b.dataset.g):sync()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('adminModal').classList.contains('open'))go('home')});
+  document.querySelectorAll('.gm').forEach(c=>{
+    c.onpointermove=e=>{if(e.pointerType!=='mouse')return;const r=c.getBoundingClientRect();c.style.transform=`rotateY(${((e.clientX-r.left)/r.width-.5)*26}deg) rotateX(${(.5-(e.clientY-r.top)/r.height)*18}deg) translateY(-8px)`};
+    c.onpointerleave=()=>c.style.transform=''});
+  setInterval(()=>{if(!me)return;const t=new Date().getHours();$('hi').textContent=`${t<11?'Labrīt':t<18?'Labdien':'Labvakar'}, ${me.name}!`},1000);
+  go('home');
+});
 </script>
 </body>
 </html>
